@@ -1,0 +1,568 @@
+---
+import Base from "../layouts/Base.astro";
+import LoopClock from "../components/LoopClock.astro";
+import ImageSlot from "../components/ImageSlot.astro";
+import Tbd from "../components/Tbd.astro";
+import { site, infos, parcours, village, partenaires } from "../data/site";
+import { href } from "../lib/url";
+
+const facts = [
+  { label: "Date", value: infos.date },
+  { label: "Lieu", value: infos.lieu },
+  { label: "Distance par boucle", value: infos.distance },
+  { label: "Horaires", value: infos.horaires },
+];
+
+const principles = [
+  {
+    n: "01",
+    title: "Une boucle identique.",
+    text: "Le même tracé, tour après tour. Rien ne change, sauf la fatigue, la nuit, et ce qui se passe dans la tête.",
+  },
+  {
+    n: "02",
+    title: "Un nouveau départ à intervalles réguliers.",
+    text: "Au signal, tous les coureurs encore en lice repartent ensemble. Le temps gagné sur la boucle devient du temps de récupération.",
+  },
+  {
+    n: "03",
+    title: "Jusqu’au dernier participant.",
+    text: "Ni ligne d’arrivée, ni distance fixée à l’avance. La course continue tant qu’il reste quelqu’un pour repartir.",
+  },
+];
+
+// Sponsor band: repeat the list so one copy is always wider than the screen,
+// then render that copy twice for a seamless loop.
+const logos = partenaires.bandeau;
+const perGroup = logos.length ? Math.max(1, Math.ceil(12 / logos.length)) : 0;
+const logoGroup = Array.from({ length: perGroup }).flatMap(() => logos);
+---
+
+<Base>
+  <!-- ───────────── Hero ───────────── -->
+  <section class="hero-shell">
+    <div class="hero on-night">
+      {
+        site.heroImage ? (
+          <img class="hero-img" src={href(site.heroImage.src)} alt={site.heroImage.alt} />
+        ) : (
+          <span class="topo hero-topo" aria-hidden="true" />
+        )
+      }
+      <div class="hero-grid">
+        <div class="hero-meta mono">
+          <span>Backyard Ultra</span>
+          <span class="hero-meta-sep" aria-hidden="true"></span>
+          <span>Course d’endurance</span>
+        </div>
+
+        <div class="hero-main">
+          <h1 class="display hero-title">
+            <span>Jusqu’où</span>
+            <span>irez-vous<span class="accent">&#8239;?</span></span>
+          </h1>
+          <p class="hero-lead">{site.tagline}</p>
+          <div class="hero-cta">
+            <a class="btn btn--signal" href={href("/la-course/")}>
+              Découvrir la course <span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="btn btn--ghost" href={href("/partenaires/")}>Devenir partenaire</a>
+          </div>
+        </div>
+
+        <div class="hero-clock">
+          <LoopClock />
+        </div>
+
+        <dl class="hero-facts mono">
+          <div><dt>Date</dt><dd><Tbd value={infos.date} /></dd></div>
+          <div><dt>Lieu</dt><dd><Tbd value={infos.lieu} /></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── Bandeau partenaires ───────────── -->
+  {
+    logos.length > 0 && (
+      <section class="sponsors" aria-label="Nos partenaires">
+        <a class="sponsors-k mono" href={href("/partenaires/")}>
+          Partenaires
+        </a>
+        <div class="marquee">
+          <div class="marquee-track">
+            {[0, 1].map((copy) => (
+              <ul role="list" class="marquee-group" aria-hidden={copy === 1 ? "true" : undefined}>
+                {logoGroup.map((l, i) => {
+                  // Only the first occurrence of each logo is exposed to screen readers.
+                  const hidden = copy === 1 || i >= logos.length;
+                  const img = <img src={href(l.logo)} alt={hidden ? "" : l.nom} loading="lazy" decoding="async" />;
+                  return (
+                    <li aria-hidden={hidden && copy === 0 ? "true" : undefined}>
+                      {l.url ? (
+                        <a href={l.url} target="_blank" rel="noopener noreferrer" tabindex={hidden ? -1 : undefined}>
+                          {img}
+                        </a>
+                      ) : (
+                        img
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- ───────────── Principe ───────────── -->
+  <section class="section">
+    <div class="wrap principle">
+      <div class="principle-head">
+        <span class="eyebrow">Le principe</span>
+        <h2 class="display h2">Simple à expliquer. Dur à finir.</h2>
+        <a class="link" href={href("/la-course/")}>
+          Comprendre la course <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+      <ol role="list" class="principle-list">
+        {
+          principles.map((p) => (
+            <li>
+              <span class="num mono">{p.n}</span>
+              <div>
+                <h3 class="title">{p.title}</h3>
+                <p class="prose">{p.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- ───────────── L'essentiel ───────────── -->
+  <section class="section section--deep">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div>
+          <span class="eyebrow">L’essentiel</span>
+          <h2 class="display h2" style="margin-top: 20px">À noter.</h2>
+        </div>
+        <p class="prose">
+          Les informations de cette édition sont publiées au fur et à mesure. Lieu, date,
+          horaires, inscription : tout sera réuni sur la page Infos pratiques.
+        </p>
+      </div>
+      <dl class="facts">
+        {
+          facts.map((f) => (
+            <div class="fact">
+              <dt class="mono">{f.label}</dt>
+              <dd>
+                <Tbd value={f.value} />
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="facts-cta">
+        <a class="btn btn--ink" href={href("/infos-pratiques/")}>
+          Toutes les infos pratiques <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── Sur place ───────────── -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Sur place</span>
+        <h2 class="display h2">Courir. Encourager.<br />Rester.</h2>
+      </div>
+      <div class="duo">
+        <a class="card card--wide" href={href("/parcours/")}>
+          <ImageSlot image={parcours.carte} label="Le parcours" kind="carte" ratio="16 / 10" />
+          <div class="card-body">
+            <span class="mono card-k">03 · Parcours</span>
+            <h3 class="display h3">La boucle</h3>
+            <p class="prose">Où se déroule la course, à quoi ressemble le tracé et ses caractéristiques.</p>
+            <span class="link">Voir le parcours <span class="arrow" aria-hidden="true">→</span></span>
+          </div>
+        </a>
+        <a class="card" href={href("/village/")}>
+          <ImageSlot image={village.image} label="Le village" ratio="4 / 5" />
+          <div class="card-body">
+            <span class="mono card-k">04 · Village</span>
+            <h3 class="display h3">Le village</h3>
+            <p class="prose">Animations, convivialité, familles et accompagnateurs : le cœur de l’événement.</p>
+            <span class="link">Découvrir le village <span class="arrow" aria-hidden="true">→</span></span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── Partenaires ───────────── -->
+  <section class="section section--night partner">
+    <span class="topo partner-topo" aria-hidden="true"></span>
+    <div class="wrap partner-inner">
+      <div>
+        <span class="eyebrow">Entreprises</span>
+        <h2 class="display h2" style="margin-top: 20px">Prenez le départ<br />avec nous.</h2>
+      </div>
+      <div class="partner-side">
+        <p class="lead">
+          Associez votre entreprise à un défi d’endurance hors norme, porté par l’effort et la
+          force du collectif.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn--signal" href={href("/partenaires/")}>
+            Devenir partenaire <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn--ghost" href={href("/contact/")}>Nous contacter</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Hero */
+  .hero-shell {
+    padding: clamp(10px, 1.4vw, 18px) clamp(10px, 1.4vw, 18px) 0;
+  }
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--night);
+    color: var(--on-night);
+    min-height: min(860px, calc(100svh - var(--header-h) - 18px));
+    display: flex;
+  }
+  .hero-topo {
+    color: rgba(237, 232, 220, 0.09);
+  }
+  .hero-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.45;
+  }
+  .hero-grid {
+    position: relative;
+    width: 100%;
+    max-width: var(--wrap);
+    margin-inline: auto;
+    padding: clamp(24px, 4vw, 48px) var(--gutter);
+    display: grid;
+    gap: 40px;
+    grid-template-columns: 1fr;
+    grid-template-areas: "meta" "main" "clock" "facts";
+  }
+  @media (min-width: 1000px) {
+    .hero-grid {
+      grid-template-columns: 7fr 5fr;
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        "meta  facts"
+        "main  clock"
+        "main  clock";
+      align-items: end;
+    }
+  }
+  .hero-meta {
+    grid-area: meta;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--on-night-soft);
+    align-self: start;
+  }
+  .hero-meta-sep {
+    width: 32px;
+    height: 1px;
+    background: var(--on-night-line);
+  }
+  .hero-main {
+    grid-area: main;
+    align-self: end;
+  }
+  .hero-title {
+    display: flex;
+    flex-direction: column;
+    font-size: clamp(46px, 13vw, 120px);
+    line-height: 0.86;
+  }
+  .hero-title > span {
+    white-space: nowrap;
+  }
+  @media (min-width: 1000px) {
+    .hero-title {
+      font-size: clamp(80px, 7.8vw, 120px);
+    }
+  }
+  .hero-lead {
+    margin-top: clamp(24px, 3vw, 36px);
+    font-size: clamp(19px, 1.8vw, 24px);
+    line-height: 1.4;
+    max-width: 30ch;
+    color: var(--on-night);
+  }
+  .hero-cta {
+    margin-top: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .hero-clock {
+    grid-area: clock;
+    display: flex;
+    justify-content: center;
+    align-self: center;
+  }
+  @media (max-width: 999.98px) {
+    .hero-clock :global(.clock) {
+      max-width: 320px;
+    }
+  }
+  .hero-facts {
+    grid-area: facts;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+    align-self: start;
+    justify-self: start;
+    margin: 0;
+  }
+  @media (min-width: 1000px) {
+    .hero-facts {
+      justify-self: end;
+    }
+  }
+  .hero-facts div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-facts dt {
+    color: var(--on-night-soft);
+  }
+
+  /* Sponsor band (light strip so real colour logos stay legible) */
+  .sponsors {
+    display: flex;
+    align-items: stretch;
+    margin: clamp(10px, 1.4vw, 18px) clamp(10px, 1.4vw, 18px) 0;
+    background: var(--ink);
+    color: var(--paper);
+    overflow: hidden;
+  }
+  .sponsors-k {
+    flex: none;
+    display: flex;
+    align-items: center;
+    padding: 0 clamp(16px, 2vw, 28px);
+    background: var(--signal);
+    color: #fff;
+    text-decoration: none;
+    position: relative;
+    z-index: 1;
+  }
+  .sponsors-k:hover {
+    background: var(--signal-ink);
+  }
+  @media (max-width: 599.98px) {
+    .sponsors-k {
+      display: none;
+    }
+  }
+  .marquee {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 45s linear infinite;
+  }
+  .sponsors:hover .marquee-track,
+  .sponsors:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+  .marquee-group {
+    display: flex;
+    flex: none;
+    align-items: center;
+    margin: 0;
+  }
+  .marquee-group li {
+    flex: none;
+    display: flex;
+    align-items: center;
+    padding: 18px clamp(28px, 3.5vw, 52px);
+  }
+  .marquee-group img {
+    height: clamp(28px, 3vw, 40px);
+    width: auto;
+    max-width: 180px;
+    object-fit: contain;
+    opacity: 0.85;
+    transition: opacity 160ms ease;
+  }
+  .marquee-group a:hover img,
+  .marquee-group a:focus-visible img {
+    opacity: 1;
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      animation: none;
+    }
+    .marquee {
+      overflow-x: auto;
+    }
+  }
+
+  /* Principe */
+  .principle {
+    display: grid;
+    gap: 48px;
+  }
+  @media (min-width: 1000px) {
+    .principle {
+      grid-template-columns: 5fr 7fr;
+      gap: 80px;
+    }
+    .principle-head {
+      position: sticky;
+      top: calc(var(--header-h) + 40px);
+      align-self: start;
+    }
+  }
+  .principle-head {
+    display: grid;
+    gap: 24px;
+    justify-items: start;
+  }
+  .principle-list {
+    margin: 0;
+    border-top: 1.5px solid var(--ink);
+  }
+  .principle-list li {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 16px;
+    padding: 32px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .principle-list .num {
+    color: var(--signal);
+    padding-top: 6px;
+  }
+  .principle-list .title {
+    margin-bottom: 10px;
+  }
+
+  /* Facts */
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    border-top: 1.5px solid var(--ink);
+    margin: 0;
+  }
+  .fact {
+    padding: 24px 24px 28px 0;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    gap: 14px;
+    align-content: start;
+  }
+  .fact dt {
+    color: var(--ink-soft);
+  }
+  .fact dd {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .facts-cta {
+    margin-top: 40px;
+  }
+
+  /* Duo cards */
+  .duo {
+    display: grid;
+    gap: 48px 32px;
+  }
+  @media (min-width: 900px) {
+    .duo {
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+    }
+  }
+  .card {
+    display: grid;
+    gap: 24px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .card :global(.slot) {
+    transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .card:hover :global(.slot) {
+    transform: translateY(-4px);
+  }
+  .card-body {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+  .card-k {
+    color: var(--ink-soft);
+  }
+  .card .link {
+    margin-top: 8px;
+  }
+  .card:hover .link {
+    color: var(--signal);
+  }
+  .card:hover .link .arrow {
+    transform: translateX(4px);
+  }
+
+  /* Partner band */
+  .partner {
+    position: relative;
+    overflow: hidden;
+  }
+  .partner-topo {
+    color: rgba(237, 232, 220, 0.06);
+  }
+  .partner-inner {
+    position: relative;
+    display: grid;
+    gap: 40px;
+  }
+  @media (min-width: 900px) {
+    .partner-inner {
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+    }
+  }
+  .partner-side .hero-cta {
+    margin-top: 28px;
+  }
+</style>

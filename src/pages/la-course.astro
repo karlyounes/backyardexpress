@@ -1,0 +1,287 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import { href } from "../lib/url";
+
+const concept = [
+  {
+    n: "01",
+    title: "Une boucle identique",
+    text: "Le même tracé, à chaque tour. On apprend chaque virage, chaque montée, et c’est justement ce qui rend l’épreuve si particulière : rien ne change, sauf vous.",
+  },
+  {
+    n: "02",
+    title: "Un nouveau départ à intervalles réguliers",
+    text: "Le départ est redonné à heure fixe. Plus vous bouclez vite, plus vous avez de temps pour souffler avant le signal suivant. Trop lent, et la course s’arrête.",
+  },
+  {
+    n: "03",
+    title: "Jusqu’au dernier participant",
+    text: "Aucune distance, aucune durée fixée à l’avance. L’épreuve se poursuit tant qu’il reste au moins un coureur capable de repartir.",
+  },
+];
+
+const cycle = [
+  { n: "01", title: "Départ", text: "Au signal, tous les participants encore en course s’élancent ensemble depuis la zone de départ." },
+  { n: "02", title: "Boucle", text: "Chacun parcourt la boucle à son rythme. Une seule règle : être revenu avant le départ suivant." },
+  { n: "03", title: "Retour", text: "De retour au camp : boire, manger, se soigner, souffler. Le temps restant vous appartient." },
+  { n: "04", title: "Nouveau départ", text: "Nouveau signal, nouvelle boucle. Celles et ceux qui ne repartent pas terminent leur course." },
+];
+---
+
+<Base
+  title="La course"
+  description="Le concept du Backyard Ultra : une boucle identique, un nouveau départ à intervalles réguliers, jusqu’au dernier participant."
+>
+  <PageHero
+    index="01"
+    kicker="La course"
+    title="Une boucle. Encore une."
+    lead="Un défi d’endurance au format unique, où l’on ne court pas contre la montre, mais contre le prochain départ."
+  />
+
+  <!-- Concept -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div>
+          <span class="eyebrow">Le concept</span>
+          <h2 class="display h2" style="margin-top: 20px">Trois règles.<br />C’est tout.</h2>
+        </div>
+      </div>
+      <ol role="list" class="concept">
+        {
+          concept.map((c) => (
+            <li>
+              <span class="concept-n display">{c.n}</span>
+              <h3 class="title">{c.title}</h3>
+              <p class="prose">{c.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Schéma -->
+  <section class="section section--night">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div>
+          <span class="eyebrow">Le schéma</span>
+          <h2 class="display h2" style="margin-top: 20px">Le cycle</h2>
+        </div>
+        <p class="prose">
+          Départ, boucle, retour, nouveau départ. Le même cycle se répète, encore et encore,
+          jusqu’à ce qu’il ne reste plus qu’une personne sur la ligne.
+        </p>
+      </div>
+
+      <ol role="list" class="cycle">
+        {
+          cycle.map((s, i) => (
+            <li class="step">
+              <div class="step-top">
+                <span class="step-dot" aria-hidden="true" />
+                {i < cycle.length - 1 && <span class="step-line" aria-hidden="true" />}
+              </div>
+              <span class="mono step-n">{s.n}</span>
+              <h3 class="display h3">{s.title}</h3>
+              <p class="prose">{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="cycle-return" aria-hidden="true">
+        <span class="mono">Et on recommence</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Le dernier -->
+  <section class="section">
+    <div class="wrap last">
+      <div>
+        <span class="eyebrow">Qui gagne ?</span>
+        <h2 class="display h2" style="margin-top: 20px">Le dernier<br />en piste.</h2>
+      </div>
+      <div class="last-body">
+        <p class="lead">
+          À chaque heure, le groupe se resserre. Celle ou celui qui boucle le dernier tour, seul,
+          remporte l’épreuve.
+        </p>
+        <div class="prose">
+          <p>
+            Mais la vraie victoire est souvent ailleurs : une boucle de plus que prévu, une nuit
+            traversée, un équipier qu’on aide à repartir. Chacun termine avec son nombre de
+            boucles et une histoire à raconter.
+          </p>
+        </div>
+        <aside class="origin">
+          <p class="mono origin-k">Le format d’origine</p>
+          <p>
+            Dans sa version historique, la boucle mesure <strong>6,706 km</strong> et le départ
+            est donné <strong>toutes les heures</strong> : 24 boucles représentent 100 miles,
+            soit environ 161 km.
+          </p>
+          <p class="origin-note">
+            Les modalités de cette édition sont précisées dans les{" "}
+            <a href={href("/infos-pratiques/")}>infos pratiques</a>.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+</Base>
+
+<style>
+  .concept {
+    margin: 0;
+    display: grid;
+    border-top: 1.5px solid var(--ink);
+  }
+  @media (min-width: 900px) {
+    .concept {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .concept li + li {
+      border-left: 1px solid var(--line);
+      padding-left: 32px;
+    }
+  }
+  .concept li {
+    padding: 32px 32px 40px 0;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    gap: 14px;
+    align-content: start;
+  }
+  .concept-n {
+    font-size: clamp(60px, 6.5vw, 96px);
+    color: var(--signal);
+    line-height: 0.8;
+    margin-bottom: 16px;
+  }
+
+  /* Cycle */
+  .cycle {
+    margin: 0;
+    display: grid;
+    gap: 40px;
+  }
+  @media (min-width: 900px) {
+    .cycle {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+    }
+  }
+  .step {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+  .step-top {
+    position: relative;
+    height: 18px;
+    margin-bottom: 12px;
+  }
+  .step-dot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--signal);
+    box-shadow: 0 0 0 6px rgba(221, 74, 26, 0.22);
+  }
+  .step-line {
+    position: absolute;
+    left: 30px;
+    right: -20px;
+    top: 8px;
+    height: 2px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--on-night-soft) 0 8px,
+      transparent 8px 14px
+    );
+  }
+  @media (max-width: 899.98px) {
+    .step-line {
+      display: none;
+    }
+  }
+  .step-n {
+    color: var(--on-night-soft);
+  }
+  .cycle-return {
+    margin-top: 48px;
+    position: relative;
+    height: 56px;
+    border: 2px dashed var(--on-night-line);
+    border-top: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .cycle-return::before {
+    content: "";
+    position: absolute;
+    left: -8px;
+    top: -10px;
+    border: 7px solid transparent;
+    border-bottom: 10px solid var(--on-night-soft);
+  }
+  .cycle-return span {
+    background: var(--night);
+    padding: 0 16px;
+    transform: translateY(50%);
+    color: var(--on-night-soft);
+  }
+  @media (max-width: 899.98px) {
+    .cycle-return {
+      height: 40px;
+    }
+  }
+
+  /* Last */
+  .last {
+    display: grid;
+    gap: 40px;
+  }
+  @media (min-width: 900px) {
+    .last {
+      grid-template-columns: 5fr 7fr;
+      gap: 80px;
+    }
+  }
+  .last-body {
+    display: grid;
+    gap: 28px;
+    align-content: start;
+  }
+  .last-body .lead {
+    max-width: 30ch;
+  }
+  .origin {
+    margin-top: 12px;
+    padding: 28px;
+    background: var(--paper-deep);
+    border-left: 3px solid var(--signal);
+    display: grid;
+    gap: 12px;
+    max-width: 56ch;
+  }
+  .origin-k {
+    color: var(--ink-soft);
+  }
+  .origin-note {
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+  .origin a:hover {
+    color: var(--signal);
+  }
+</style>

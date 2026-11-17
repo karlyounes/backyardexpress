@@ -1,0 +1,192 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import ImageSlot from "../components/ImageSlot.astro";
+import Tbd from "../components/Tbd.astro";
+import { village } from "../data/site";
+
+const publics = [
+  {
+    k: "Pour tous",
+    title: "Convivialité",
+    text: "Un espace ouvert pour vivre la course au rythme des départs, applaudir chaque retour et partager un moment ensemble, de jour comme de nuit.",
+  },
+  {
+    k: "Petits et grands",
+    title: "Familles",
+    text: "Des animations et des activités pensées pour toute la famille, pour que la journée soit aussi une fête pour celles et ceux qui ne courent pas.",
+  },
+  {
+    k: "Au plus près",
+    title: "Accompagnateurs",
+    text: "Un lieu pour suivre, ravitailler et soutenir son coureur, boucle après boucle, parce qu’on ne tient pas des heures sans son équipe.",
+  },
+];
+---
+
+<Base
+  title="Animations et village"
+  description="Le village du Backyard Ultra : animations, activités et convivialité pour les familles et les accompagnateurs."
+>
+  <PageHero
+    index="04"
+    kicker="Animations et village"
+    title="Le village"
+    lead="Le cœur de l’événement. Ici, on encourage, on se retrouve, on partage, que l’on coure ou non."
+  />
+
+  <section class="section">
+    <div class="wrap intro">
+      <ImageSlot image={village.image} label="La vie du village" ratio="4 / 3" />
+      <div class="intro-body">
+        <span class="eyebrow">La vie du village</span>
+        <h2 class="display h2">Une course qui se vit ensemble.</h2>
+        <p class="body"><Tbd value={village.presentation} label="Présentation à venir" /></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Pour qui ?</span>
+        <h2 class="display h2">Tout le monde a sa place.</h2>
+      </div>
+      <ul role="list" class="publics">
+        {
+          publics.map((p, i) => (
+            <li>
+              <span class="mono pk">
+                <span class="accent">{String(i + 1).padStart(2, "0")}</span> · {p.k}
+              </span>
+              <h3 class="display h3">{p.title}</h3>
+              <p class="prose">{p.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap prog">
+      <div>
+        <span class="eyebrow">Au programme</span>
+        <h2 class="display h2 t">Animations et activités</h2>
+      </div>
+      <div>
+        {
+          village.programme.length ? (
+            <ol role="list" class="rows">
+              {village.programme.map((a) => (
+                <li class="row">
+                  <span class="mono time">{a.heure}</span>
+                  <span>
+                    <strong>{a.titre}</strong>
+                    {a.detail && <span class="note">{a.detail}</span>}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <div class="empty">
+              <p class="title">Le programme est en préparation.</p>
+              <p class="prose">
+                Les animations, activités et horaires du village seront annoncés ici dès qu’ils
+                seront confirmés.
+              </p>
+              <Tbd label="Programme à venir" />
+            </div>
+          )
+        }
+        <div class="gallery">
+          {village.photos.map((p, i) => <ImageSlot image={p} label={`Le village, photo ${i + 1}`} ratio="1 / 1" />)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+</Base>
+
+<style>
+  .intro {
+    display: grid;
+    gap: 40px;
+  }
+  @media (min-width: 900px) {
+    .intro {
+      grid-template-columns: 6fr 6fr;
+      gap: 64px;
+      align-items: center;
+    }
+  }
+  .intro-body {
+    display: grid;
+    gap: 22px;
+  }
+  .body {
+    font-size: 18px;
+    max-width: 52ch;
+  }
+  .publics {
+    margin: 0;
+    display: grid;
+    border-top: 1.5px solid var(--ink);
+  }
+  @media (min-width: 900px) {
+    .publics {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .publics li + li {
+      border-left: 1px solid var(--line);
+      padding-left: 32px;
+    }
+  }
+  .publics li {
+    padding: 28px 32px 40px 0;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+  .pk {
+    color: var(--ink-soft);
+  }
+  .prog {
+    display: grid;
+    gap: 40px;
+  }
+  @media (min-width: 1000px) {
+    .prog {
+      grid-template-columns: 5fr 7fr;
+      gap: 80px;
+    }
+  }
+  .t {
+    margin-top: 20px;
+  }
+  .row {
+    grid-template-columns: 100px 1fr !important;
+  }
+  .time {
+    color: var(--signal);
+  }
+  .note {
+    display: block;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+  .empty {
+    border: 1px dashed var(--line-strong);
+    padding: clamp(24px, 4vw, 40px);
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+  }
+  .gallery {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+</style>

@@ -1,0 +1,395 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Tbd from "../components/Tbd.astro";
+import { partenaires, contact } from "../data/site";
+import { href } from "../lib/url";
+
+const valeurs = [
+  { title: "Endurance", text: "Tenir dans la durée, boucle après boucle. Une image forte pour une entreprise qui s’inscrit dans le temps long." },
+  { title: "Collectif", text: "Personne ne va loin seul. Coureurs, bénévoles, accompagnateurs : l’événement repose sur l’entraide." },
+  { title: "Convivialité", text: "Un village ouvert à tous, des familles aux supporters. Un événement populaire, chaleureux et accessible." },
+];
+
+const visibilite = [
+  "Présence sur le site internet et les réseaux sociaux de l’événement",
+  "Visibilité au village et sur la zone de départ, vue à chaque boucle",
+  "Présence sur les supports de communication (affiches, dossards, kits)",
+  "Moments d’échange et d’accueil pour vos équipes et vos invités",
+];
+
+const soutiens = [
+  { n: "A", title: "Soutien financier", text: "Une contribution qui permet de financer l’organisation, la sécurité et l’accueil." },
+  { n: "B", title: "Soutien en nature", text: "Matériel, ravitaillement, logistique, lots : un apport concret sur le terrain." },
+  { n: "C", title: "Mécénat de compétences", text: "Vos savoir-faire au service de l’événement : communication, santé, technique…" },
+  { n: "D", title: "Bénévolat d’entreprise", text: "Vos collaborateurs rejoignent l’équipe le temps de la course. Une expérience fédératrice." },
+];
+
+// Fill the grid to a multiple of 4 (min. 4 cells), the last free cell inviting new partners.
+const total = Math.max(4, Math.ceil((partenaires.existants.length + 1) / 4) * 4);
+const slots = total - partenaires.existants.length;
+const partnerEmail = contact.emailPartenaires ?? contact.email;
+---
+
+<Base
+  title="Devenir partenaire"
+  description="Associez votre entreprise au Backyard Ultra : valeurs, visibilité, formes de soutien et offres de partenariat."
+>
+  <PageHero
+    index="05"
+    kicker="Partenaires"
+    title="Devenir partenaire"
+    lead="Un événement à part, une communauté engagée, des heures de présence à vos côtés. Construisons ensemble ce défi."
+  >
+    <a class="btn btn--signal" href={href("/contact/")}>
+      Nous contacter <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </PageHero>
+
+  <!-- L'événement -->
+  <section class="section">
+    <div class="wrap pitch">
+      <div>
+        <span class="eyebrow">L’événement</span>
+        <h2 class="display h2 t">Un format qui marque les esprits.</h2>
+      </div>
+      <div class="pitch-body">
+        <p class="lead">
+          Une boucle, un départ chaque heure, et une course qui ne s’arrête qu’avec le dernier
+          participant.
+        </p>
+        <div class="prose">
+          <p>
+            Le Backyard Ultra rassemble des coureurs prêts à repousser leurs limites, et autour
+            d’eux des familles, des accompagnateurs et un public qui vit l’épreuve heure après
+            heure. Un temps fort, long et intense : une occasion unique d’y associer votre
+            entreprise.
+          </p>
+        </div>
+        {
+          partenaires.plaquetteUrl && (
+            <a class="link" href={href(partenaires.plaquetteUrl)}>
+              Télécharger la plaquette <span class="arrow" aria-hidden="true">↓</span>
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Valeurs & visibilité -->
+  <section class="section section--night">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Valeurs et visibilité</span>
+        <h2 class="display h2">Ce que vous partagez.<br />Ce que vous gagnez.</h2>
+      </div>
+      <ul role="list" class="valeurs">
+        {
+          valeurs.map((v) => (
+            <li>
+              <h3 class="display h3">{v.title}</h3>
+              <p class="prose">{v.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="visi">
+        <p class="mono visi-k">Votre visibilité</p>
+        <ul role="list">
+          {
+            visibilite.map((v, i) => (
+              <li>
+                <span class="mono accent">{String(i + 1).padStart(2, "0")}</span>
+                <span>{v}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Soutien -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div>
+          <span class="eyebrow">Possibilités de soutien</span>
+          <h2 class="display h2" style="margin-top: 20px">Plusieurs façons de s’engager.</h2>
+        </div>
+        <p class="prose">
+          Chaque partenariat est construit sur mesure. Le détail des offres vous est présenté
+          sur simple demande.
+        </p>
+      </div>
+      <ul role="list" class="soutiens">
+        {
+          soutiens.map((s) => (
+            <li>
+              <span class="soutien-n display">{s.n}</span>
+              <div>
+                <h3 class="title">{s.title}</h3>
+                <p class="prose">{s.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Partenaires existants -->
+  <section class="section section--deep">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div>
+          <span class="eyebrow">Ils nous soutiennent</span>
+          <h2 class="display h2" style="margin-top: 20px">Nos partenaires</h2>
+        </div>
+        {partenaires.existants.length === 0 && <div><Tbd label="Liste à confirmer" /></div>}
+      </div>
+      <ul role="list" class="logos">
+        {
+          partenaires.existants.map((p) => (
+            <li>
+              {p.url ? (
+                <a href={p.url} target="_blank" rel="noopener noreferrer" class="logo-cell">
+                  {p.logo ? <img src={href(p.logo)} alt={p.nom} loading="lazy" /> : <span class="title">{p.nom}</span>}
+                </a>
+              ) : (
+                <span class="logo-cell">
+                  {p.logo ? <img src={href(p.logo)} alt={p.nom} loading="lazy" /> : <span class="title">{p.nom}</span>}
+                </span>
+              )}
+            </li>
+          ))
+        }
+        {
+          Array.from({ length: slots }).map((_, i) => (
+            <li>
+              {i === slots - 1 ? (
+                <a href={href("/contact/")} class="logo-cell logo-cell--you">
+                  <span class="display">Votre logo ici ?</span>
+                </a>
+              ) : (
+                <span class="logo-cell logo-cell--empty mono">Partenaire à confirmer</span>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="section">
+    <div class="wrap cta-layout">
+      <div class="cta-intro">
+        <span class="eyebrow">Contact entreprises</span>
+        <h2 class="display h2">Parlons-en.</h2>
+        <p class="prose">
+          Présentez-nous votre entreprise et vos envies : nous revenons vers vous pour construire
+          un partenariat qui vous ressemble.
+        </p>
+      </div>
+      <div class="cta-side">
+        <a class="btn btn--signal" href={href("/contact/")}>
+          Nous contacter <span class="arrow" aria-hidden="true">→</span>
+        </a>
+        {
+          partnerEmail && (
+            <p class="direct">
+              <span class="mono">Ou directement</span>
+              <a href={`mailto:${partnerEmail}`}>{partnerEmail}</a>
+            </p>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+</Base>
+
+<style>
+  .t {
+    margin-top: 20px;
+  }
+  .pitch {
+    display: grid;
+    gap: 40px;
+  }
+  @media (min-width: 1000px) {
+    .pitch {
+      grid-template-columns: 5fr 7fr;
+      gap: 80px;
+    }
+  }
+  .pitch-body {
+    display: grid;
+    gap: 24px;
+    justify-items: start;
+  }
+
+  .valeurs {
+    margin: 0;
+    display: grid;
+    border-top: 1.5px solid var(--on-night);
+  }
+  @media (min-width: 900px) {
+    .valeurs {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .valeurs li + li {
+      border-left: 1px solid var(--on-night-line);
+      padding-left: 32px;
+    }
+  }
+  .valeurs li {
+    padding: 28px 32px 40px 0;
+    border-bottom: 1px solid var(--on-night-line);
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+  .visi {
+    margin-top: clamp(56px, 7vw, 88px);
+    display: grid;
+    gap: 24px;
+  }
+  @media (min-width: 900px) {
+    .visi {
+      grid-template-columns: 4fr 8fr;
+      gap: 40px;
+    }
+  }
+  .visi-k {
+    color: var(--on-night-soft);
+  }
+  .visi ul {
+    margin: 0;
+  }
+  .visi li {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--on-night-line);
+    font-size: 18px;
+  }
+  .visi li .mono {
+    padding-top: 4px;
+  }
+
+  .soutiens {
+    margin: 0;
+    display: grid;
+    gap: 0;
+    border-top: 1.5px solid var(--ink);
+  }
+  @media (min-width: 800px) {
+    .soutiens {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 48px;
+    }
+  }
+  .soutiens li {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 16px;
+    padding: 28px 0 32px;
+    border-bottom: 1px solid var(--line);
+  }
+  .soutien-n {
+    font-size: 56px;
+    line-height: 0.8;
+    color: var(--signal);
+  }
+  .soutiens .title {
+    margin-bottom: 8px;
+  }
+
+  .logos {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  @media (min-width: 800px) {
+    .logos {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .logos li {
+    background: var(--paper-deep);
+  }
+  .logo-cell {
+    aspect-ratio: 3 / 2;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+  }
+  .logo-cell img {
+    max-height: 64px;
+    width: auto;
+    object-fit: contain;
+  }
+  .logo-cell--empty {
+    color: var(--ink-soft);
+    font-size: 11px;
+  }
+  .logo-cell--you {
+    background: var(--paper);
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+  .logo-cell--you .display {
+    font-size: 28px;
+  }
+  .logo-cell--you:hover {
+    background: var(--signal);
+    color: #fff;
+  }
+
+  .cta-layout {
+    display: grid;
+    gap: 36px;
+  }
+  @media (min-width: 900px) {
+    .cta-layout {
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+      gap: 80px;
+    }
+  }
+  .cta-intro {
+    display: grid;
+    gap: 22px;
+    align-content: start;
+  }
+  .cta-side {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+  }
+  .direct {
+    display: grid;
+    gap: 6px;
+  }
+  .direct .mono {
+    color: var(--ink-soft);
+  }
+  .direct a {
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .direct a:hover {
+    color: var(--signal);
+  }
+</style>

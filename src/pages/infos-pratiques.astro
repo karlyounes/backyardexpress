@@ -1,0 +1,180 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Tbd from "../components/Tbd.astro";
+import { infos } from "../data/site";
+import { href } from "../lib/url";
+
+const groups = [
+  {
+    id: "essentiel",
+    title: "L’essentiel",
+    rows: [
+      { label: "Lieu et adresse", value: infos.lieu },
+      { label: "Date", value: infos.date },
+      { label: "Horaires et durée", value: infos.horaires },
+      { label: "Distance par boucle", value: infos.distance },
+    ],
+  },
+  {
+    id: "participer",
+    title: "Participer",
+    rows: [
+      { label: "Conditions de participation", value: infos.conditions },
+      { label: "Inscription et règlement", value: infos.inscription },
+    ],
+  },
+  {
+    id: "venir",
+    title: "Venir",
+    rows: [{ label: "Accès et stationnement", value: infos.acces }],
+  },
+];
+---
+
+<Base
+  title="Infos pratiques"
+  description="Lieu, date, horaires, distance, conditions de participation, inscription, accès et stationnement du Backyard Ultra."
+>
+  <PageHero
+    index="02"
+    kicker="Infos pratiques"
+    title="Avant le départ"
+    lead="Tout ce qu’il faut savoir pour participer ou venir encourager. Les informations sont publiées au fur et à mesure."
+  />
+
+  <section class="section">
+    <div class="wrap layout">
+      <aside class="toc" aria-label="Sur cette page">
+        <p class="mono toc-k">Sur cette page</p>
+        <ol role="list">
+          {
+            groups.map((g, i) => (
+              <li>
+                <a href={`#${g.id}`}>
+                  <span class="mono">{String(i + 1).padStart(2, "0")}</span>
+                  {g.title}
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="toc-help">
+          <p>Une question en attendant ?</p>
+          <a class="link" href={href("/contact/")}>Nous écrire <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </aside>
+
+      <div class="groups">
+        {
+          groups.map((g) => (
+            <section id={g.id} class="group" aria-labelledby={`${g.id}-t`}>
+              <h2 id={`${g.id}-t`} class="display h3 group-t">
+                {g.title}
+              </h2>
+              <dl class="rows">
+                {g.rows.map((r) => (
+                  <div class="row">
+                    <dt>{r.label}</dt>
+                    <dd>
+                      <Tbd value={r.value} />                    </dd>
+                  </div>
+                ))}
+              </dl>
+              {g.id === "participer" && (
+                <div class="actions">
+                  {infos.inscriptionUrl ? (
+                    <a class="btn btn--signal" href={infos.inscriptionUrl}>
+                      S’inscrire <span class="arrow" aria-hidden="true">→</span>
+                    </a>
+                  ) : (
+                    <span class="btn btn--signal" aria-disabled="true">
+                      Inscriptions bientôt ouvertes
+                    </span>
+                  )}
+                  {infos.reglementUrl ? (
+                    <a class="btn btn--ghost" href={href(infos.reglementUrl)}>
+                      Télécharger le règlement
+                    </a>
+                  ) : (
+                    <span class="btn btn--ghost" aria-disabled="true">
+                      Règlement à venir
+                    </span>
+                  )}
+                </div>
+              )}
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+</Base>
+
+<style>
+  .layout {
+    display: grid;
+    gap: 48px;
+  }
+  @media (min-width: 1000px) {
+    .layout {
+      grid-template-columns: 3fr 9fr;
+      gap: 80px;
+    }
+    .toc {
+      position: sticky;
+      top: calc(var(--header-h) + 40px);
+      align-self: start;
+    }
+  }
+  .toc-k {
+    color: var(--ink-soft);
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .toc ol {
+    margin: 0;
+  }
+  .toc li a {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    font-weight: 550;
+  }
+  .toc li a .mono {
+    color: var(--signal);
+  }
+  .toc li a:hover {
+    color: var(--signal);
+  }
+  .toc-help {
+    margin-top: 32px;
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    color: var(--ink-soft);
+    font-size: 15px;
+  }
+  @media (max-width: 999.98px) {
+    .toc-help {
+      display: none;
+    }
+  }
+  .groups {
+    display: grid;
+    gap: clamp(56px, 8vw, 96px);
+  }
+  .group-t {
+    margin-bottom: 24px;
+  }
+  .actions {
+    margin-top: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

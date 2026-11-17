@@ -1,0 +1,66 @@
+---
+import Base from "../layouts/Base.astro";
+import { nav } from "../data/site";
+import { href } from "../lib/url";
+---
+
+<Base title="Page introuvable" description="Cette page n’existe pas ou plus.">
+  <section class="lost">
+    <span class="topo lost-topo" aria-hidden="true"></span>
+    <div class="wrap inner">
+      <p class="mono code"><span class="accent">404</span> · Hors parcours</p>
+      <h1 class="display h1">Vous avez quitté la boucle.</h1>
+      <p class="lead">Cette page n’existe pas, ou plus. Pas de panique : le prochain départ est juste ici.</p>
+      <div class="actions">
+        <a class="btn btn--signal" href={href("/")}>
+          Retour au départ <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+      <ul role="list" class="quick">
+        {
+          nav.map((n) => (
+            <li>
+              <a href={href(n.href)}>{n.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(72px, 12vw, 160px);
+  }
+  .lost-topo {
+    color: var(--texture);
+  }
+  .inner {
+    position: relative;
+    display: grid;
+    gap: 28px;
+    justify-items: start;
+  }
+  .code {
+    color: var(--ink-soft);
+  }
+  h1 {
+    max-width: 12ch;
+  }
+  .quick {
+    margin: 24px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+  }
+  .quick a {
+    font-weight: 550;
+    text-underline-offset: 4px;
+  }
+  .quick a:hover {
+    color: var(--signal);
+  }
+</style>

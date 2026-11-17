@@ -1,0 +1,114 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import ImageSlot from "../components/ImageSlot.astro";
+import Tbd from "../components/Tbd.astro";
+import { parcours } from "../data/site";
+---
+
+<Base
+  title="Le parcours"
+  description="Où se déroule la course, à quoi ressemble le parcours et ses caractéristiques."
+>
+  <PageHero
+    index="03"
+    kicker="Le parcours"
+    title="La boucle"
+    lead="Un tracé que vous finirez par connaître par cœur. Découvrez où il se trouve et à quoi il ressemble."
+  />
+
+  <section class="section section--tight">
+    <div class="wrap">
+      <ImageSlot image={parcours.carte} label="Tracé de la boucle" kind="carte" ratio="21 / 9" class="map" />
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="wrap two">
+      <article>
+        <span class="eyebrow">Le lieu</span>
+        <h2 class="display h3 t">Où se déroule la course</h2>
+        <p class="body"><Tbd value={parcours.ou} /></p>
+      </article>
+      <article>
+        <span class="eyebrow">Le tracé</span>
+        <h2 class="display h3 t">À quoi ressemble le parcours</h2>
+        <p class="body"><Tbd value={parcours.aspect} /></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section section--deep">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">En chiffres</span>
+        <h2 class="display h2">Caractéristiques</h2>
+      </div>
+      <dl class="stats">
+        {
+          parcours.caracteristiques.map((c) => (
+            <div class="stat">
+              <dt class="mono">{c.label}</dt>
+              <dd class="display">
+                {c.value ? c.value : <Tbd />}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Wide on desktop, taller on phones (a min-height + wide ratio would overflow). */
+  :global(figure.slot.map) {
+    aspect-ratio: 4 / 3;
+  }
+  @media (min-width: 800px) {
+    :global(figure.slot.map) {
+      aspect-ratio: 21 / 9;
+    }
+  }
+  .two {
+    display: grid;
+    gap: 48px;
+  }
+  @media (min-width: 900px) {
+    .two {
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+    }
+  }
+  .two article {
+    border-top: 1.5px solid var(--ink);
+    padding-top: 28px;
+  }
+  .t {
+    margin-top: 18px;
+  }
+  .body {
+    margin-top: 20px;
+    font-size: 18px;
+    max-width: 56ch;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    border-top: 1.5px solid var(--ink);
+    margin: 0;
+  }
+  .stat {
+    padding: 24px 24px 36px 0;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    gap: 18px;
+    align-content: start;
+  }
+  .stat dt {
+    color: var(--ink-soft);
+  }
+  .stat dd {
+    font-size: clamp(34px, 3.6vw, 52px);
+  }
+</style>

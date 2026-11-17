@@ -1,0 +1,123 @@
+---
+/**
+ * An image, or — while none is provided — a framed placeholder that keeps
+ * the layout intact. Pass `image={{ src, alt }}` to fill it.
+ */
+import type { Image } from "../data/site";
+import { href } from "../lib/url";
+
+interface Props {
+  image?: Image;
+  label: string;
+  ratio?: string;
+  kind?: "photo" | "carte";
+  class?: string;
+}
+const { image, label, ratio = "4 / 3", kind = "photo", class: cls } = Astro.props;
+---
+
+<figure class:list={["slot", cls]} style={`--ratio: ${ratio}`}>
+  {
+    image ? (
+      <img src={href(image.src)} alt={image.alt} loading="lazy" decoding="async" />
+    ) : (
+      <div class:list={["ph", `ph--${kind}`]} role="img" aria-label={`${label}, à venir`}>
+        <span class="topo" aria-hidden="true" />
+        <span class="crop crop--tl" aria-hidden="true" />
+        <span class="crop crop--tr" aria-hidden="true" />
+        <span class="crop crop--bl" aria-hidden="true" />
+        <span class="crop crop--br" aria-hidden="true" />
+        <span class="ph-label mono" aria-hidden="true">
+          <span class="ph-kind">{kind === "carte" ? "Carte" : "Photo"} à venir</span>
+          <span>{label}</span>
+        </span>
+      </div>
+    )
+  }
+</figure>
+
+<style>
+  .slot {
+    position: relative;
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+    background: var(--paper-deep);
+    container-type: inline-size;
+  }
+  @container (max-width: 240px) {
+    .ph-label > span:last-child,
+    .crop {
+      display: none;
+    }
+    .ph-label {
+      max-width: none;
+      white-space: nowrap;
+      padding: 8px 12px;
+    }
+  }
+  .slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ph {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--ink-soft);
+  }
+  .ph .topo {
+    color: var(--texture);
+  }
+  .ph--carte {
+    background: #1a1a17;
+  }
+  .ph--carte .topo {
+    color: rgba(237, 232, 220, 0.14);
+  }
+  .crop {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 0 solid var(--line-strong);
+  }
+  .crop--tl {
+    top: 14px;
+    left: 14px;
+    border-top-width: 1.5px;
+    border-left-width: 1.5px;
+  }
+  .crop--tr {
+    top: 14px;
+    right: 14px;
+    border-top-width: 1.5px;
+    border-right-width: 1.5px;
+  }
+  .crop--bl {
+    bottom: 14px;
+    left: 14px;
+    border-bottom-width: 1.5px;
+    border-left-width: 1.5px;
+  }
+  .crop--br {
+    bottom: 14px;
+    right: 14px;
+    border-bottom-width: 1.5px;
+    border-right-width: 1.5px;
+  }
+  .ph-label {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    text-align: center;
+    padding: 10px 16px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    font-size: 11px;
+    max-width: calc(100% - 64px);
+  }
+  .ph-kind {
+    color: var(--ink);
+  }
+</style>

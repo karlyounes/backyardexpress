@@ -1,0 +1,133 @@
+---
+import Logo from "./Logo.astro";
+import Tbd from "./Tbd.astro";
+import { nav, contact, site } from "../data/site";
+import { href } from "../lib/url";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="top">
+      <div class="intro">
+        <a href={href("/")} class="brand" aria-label="Backyard Ultra, accueil"><Logo /></a>
+        <p class="hook display"><span>Jusqu’où</span> <span>irez-vous&#8239;?</span></p>
+      </div>
+
+      <nav class="col" aria-label="Plan du site">
+        <p class="mono head">Le site</p>
+        <ul role="list">
+          <li><a href={href("/")}>Accueil</a></li>
+          {
+            nav.map((item) => (
+              <li>
+                <a href={href(item.href)}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="col">
+        <p class="mono head">Contact</p>
+        <ul role="list">
+          <li>
+            {
+              contact.email ? (
+                <a href={`mailto:${contact.email}`}>{contact.email}</a>
+              ) : (
+                <Tbd label="E-mail à définir" />
+              )
+            }
+          </li>
+          {
+            contact.telephone && (
+              <li>
+                <a href={`tel:${contact.telephone.replace(/\s/g, "")}`}>{contact.telephone}</a>
+              </li>
+            )
+          }
+          <li><a href={href("/partenaires/")}>Devenir partenaire</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="bottom mono">
+      <span>© {year} {site.name}</span>
+      <span>Une boucle. Une nouvelle heure.</span>
+      <a href="#top" class="totop">Haut de page <span aria-hidden="true">↑</span></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--night);
+    color: var(--on-night);
+    padding-top: clamp(56px, 8vw, 96px);
+  }
+  .brand {
+    color: var(--on-night);
+    text-decoration: none;
+    display: inline-block;
+  }
+  .top {
+    display: grid;
+    gap: 48px 40px;
+    padding-bottom: clamp(48px, 7vw, 80px);
+  }
+  @media (min-width: 900px) {
+    .top {
+      grid-template-columns: 6fr 3fr 3fr;
+    }
+  }
+  .hook {
+    margin-top: 28px;
+    font-size: clamp(36px, 4.2vw, 54px);
+  }
+  .hook span {
+    display: block;
+    white-space: nowrap;
+  }
+  .head {
+    color: var(--on-night-soft);
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--on-night-line);
+  }
+  .col ul {
+    margin: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .col a {
+    text-decoration: none;
+    color: var(--on-night);
+    font-size: 16px;
+  }
+  .col a:hover {
+    color: var(--signal);
+  }
+  .col :global(.tbd) {
+    color: var(--on-night-soft);
+    border-color: var(--on-night-line);
+  }
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px 32px;
+    padding-block: 24px 28px;
+    border-top: 1px solid var(--on-night-line);
+    color: var(--on-night-soft);
+    font-size: 11.5px;
+  }
+  .totop {
+    color: var(--on-night);
+    text-decoration: none;
+  }
+  .totop:hover {
+    color: var(--signal);
+  }
+</style>

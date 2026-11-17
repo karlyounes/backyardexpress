@@ -1,0 +1,179 @@
+---
+/**
+ * The hero dial: one revolution = one loop = one hour.
+ * A runner travels the track; the counter ticks up each lap.
+ */
+const C = 200;
+const R = 150;
+const ticks = Array.from({ length: 60 }, (_, i) => {
+  const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
+  const major = i % 5 === 0;
+  const r1 = R + 14;
+  const r2 = R + (major ? 28 : 21);
+  return {
+    x1: C + r1 * Math.cos(a),
+    y1: C + r1 * Math.sin(a),
+    x2: C + r2 * Math.cos(a),
+    y2: C + r2 * Math.sin(a),
+    major,
+  };
+});
+const labels = [15, 30, 45].map((m) => {
+  const a = (m / 60) * Math.PI * 2 - Math.PI / 2;
+  const r = R + 46;
+  return { x: C + r * Math.cos(a), y: C + r * Math.sin(a), t: `${m}′` };
+});
+const f = (n: number) => n.toFixed(1);
+---
+
+<div class="clock" data-clock>
+  <svg viewBox="-20 -20 440 440" role="img" aria-labelledby="clock-title">
+    <title id="clock-title">Une boucle par heure : un coureur fait le tour du cadran, le compteur de boucles augmente à chaque tour.</title>
+    <g class="ticks">
+      {
+        ticks.map((t) => (
+          <line
+            x1={f(t.x1)}
+            y1={f(t.y1)}
+            x2={f(t.x2)}
+            y2={f(t.y2)}
+            class:list={{ major: t.major }}
+          />
+        ))
+      }
+    </g>
+    {
+      labels.map((l) => (
+        <text x={f(l.x)} y={f(l.y)} class="lbl" text-anchor="middle" dominant-baseline="central">
+          {l.t}
+        </text>
+      ))
+    }
+    <text x={C} y={C - R - 50} class="lbl start" text-anchor="middle">DÉPART</text>
+
+    <circle cx={C} cy={C} r={R} class="track"></circle>
+    <circle
+      cx={C}
+      cy={C}
+      r={R}
+      class="arc"
+      pathLength="100"
+      transform={`rotate(-90 ${C} ${C})`}></circle>
+
+    <rect x={C - 3} y={C - R - 16} width="6" height="32" class="gate"></rect>
+
+    <g class="runner">
+      <circle cx={C} cy={C - R} r="13" class="halo"></circle>
+      <circle cx={C} cy={C - R} r="7" class="dot"></circle>
+    </g>
+
+    <text x={C} y={C - 44} class="lbl center-k" text-anchor="middle">BOUCLE</text>
+    <text x={C} y={C + 40} class="count" text-anchor="middle" data-count>01</text>
+    <text x={C} y={C + 76} class="lbl center-k" text-anchor="middle">= 1 HEURE</text>
+  </svg>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-clock]").forEach((clock) => {
+    const runner = clock.querySelector(".runner");
+    const count = clock.querySelector("[data-count]");
+    if (!runner || !count) return;
+    let n = 1;
+    runner.addEventListener("animationiteration", () => {
+      n = n >= 99 ? 1 : n + 1;
+      count.textContent = String(n).padStart(2, "0");
+    });
+  });
+</script>
+
+<style>
+  .clock {
+    width: 100%;
+    max-width: 460px;
+    aspect-ratio: 1;
+    color: var(--on-night);
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .ticks line {
+    stroke: var(--on-night-line);
+    stroke-width: 1.5;
+  }
+  .ticks line.major {
+    stroke: var(--on-night-soft);
+    stroke-width: 2;
+  }
+  .lbl {
+    fill: var(--on-night-soft);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+  }
+  .start {
+    fill: var(--signal);
+    font-weight: 500;
+  }
+  .track {
+    fill: none;
+    stroke: var(--on-night-line);
+    stroke-width: 10;
+  }
+  .arc {
+    fill: none;
+    stroke: var(--signal);
+    stroke-width: 10;
+    stroke-dasharray: 100 100;
+    stroke-dashoffset: 100;
+    animation: draw 12s linear infinite;
+  }
+  .gate {
+    fill: var(--on-night);
+  }
+  .runner {
+    transform-box: view-box;
+    transform-origin: 200px 200px;
+    animation: lap 12s linear infinite;
+  }
+  .dot {
+    fill: var(--on-night);
+  }
+  .halo {
+    fill: var(--signal);
+    opacity: 0.35;
+  }
+  .center-k {
+    font-size: 12px;
+    letter-spacing: 0.22em;
+  }
+  .count {
+    fill: var(--on-night);
+    font-family: var(--font-sans);
+    font-stretch: 68%;
+    font-weight: 800;
+    font-size: 104px;
+    font-variant-numeric: tabular-nums;
+  }
+  @keyframes lap {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .arc {
+      animation: none;
+      stroke-dashoffset: 35;
+    }
+    .runner {
+      animation: none;
+      transform: rotate(234deg);
+    }
+  }
+</style>

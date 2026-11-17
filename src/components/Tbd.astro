@@ -1,0 +1,13 @@
+---
+/**
+ * Renders a value, or an "À définir" marker when the value is still empty.
+ * Usage: <Tbd value={infos.date} />
+ */
+interface Props {
+  value?: string | null;
+  label?: string;
+}
+const { value, label = "À définir" } = Astro.props;
+---
+
+{value ? <Fragment>{value}</Fragment> : <span class="tbd">{label}</span>}
