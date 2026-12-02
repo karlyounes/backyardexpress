@@ -6,7 +6,7 @@ import { defineConfig } from "astro/config";
 // If the site is served from a sub-folder (e.g. GitHub Pages project site),
 // also set `base` (e.g. "/backyard") — every internal link already respects it.
 export default defineConfig({
-  site: undefined,
+  site: "https://backyardexpress.ch",
   base: "/",
   trailingSlash: "ignore",
   build: { format: "directory" },

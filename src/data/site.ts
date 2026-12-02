@@ -15,11 +15,11 @@ export type Text = string | null;
 export type Image = { src: string; alt: string } | null;
 
 export const site = {
-  name: "Backyard Ultra",
+  name: "Backyard Express",
   hook: "Jusqu’où irez-vous ?",
   tagline: "Une boucle. Une nouvelle heure. Et la force du collectif.",
   description:
-    "Backyard Ultra : une boucle identique, un nouveau départ à intervalles réguliers, un défi d’endurance qui se poursuit jusqu’au dernier participant.",
+    "Backyard Express 2027 : 14 boucles en 12 heures à Bussigny (VD), un défi d’endurance au chrono dégressif de 60 à 40 minutes organisé par des étudiant·e·s de l’EPFL.",
 
   /** Visuel principal de la page d'accueil (affiché en fond du bandeau). */
   heroImage: null as Image,
@@ -27,35 +27,44 @@ export const site = {
 
 /* ── Section 03 — Informations pratiques ─────────────────────── */
 export const infos = {
-  lieu: null as Text, // ex. "Parc des Sports, 12 rue …, 00000 Ville"
-  date: null as Text, // ex. "Samedi 12 septembre 2027"
-  horaires: null as Text, // ex. "Premier départ à 9 h, un départ toutes les heures"
-  distance: null as Text, // ex. "6,706 km"
-  conditions: null as Text,
-  inscription: null as Text,
+  lieu: "Gymnase de Bussigny, Route de Sullens 65, 1030 Bussigny (VD)" as Text,
+  date: "Samedi 1er mai 2027" as Text,
+  horaires:
+    "De 8 h à 20 h — 14 boucles en 12 heures, avec un temps imparti qui se resserre de 60 à 40 min (60 min boucles 1–3, 55 min boucles 4–6, 50 min boucles 7–9, 45 min boucles 10–12, 40 min boucles 13–14). Format découverte (max 4 h) l’après-midi." as Text,
+  distance: "6,2 km" as Text,
+  conditions:
+    "Ouvert aux étudiant·e·s (EPFL, UNIL et autres hautes écoles), aux sportif·ve·s et au grand public (env. 200 à 250 participant·e·s). Deux formats : défi d’endurance (12 h) et format découverte (max 4 h)." as Text,
+  inscription:
+    "Billetterie en ligne à venir — tarif indicatif d’env. CHF 40.– pour la course endurance (12 h) et CHF 25.– pour le format découverte. Accès gratuit au village et aux animations." as Text,
   /** Lien vers le formulaire d'inscription (bouton affiché si renseigné). */
   inscriptionUrl: null as Text,
   /** Lien vers le règlement PDF (bouton affiché si renseigné). */
   reglementUrl: null as Text,
-  acces: null as Text,
+  acces:
+    "Accès recommandé en transports en commun jusqu’au Gymnase de Bussigny (Route de Sullens 65, 1030 Bussigny). Aucun parking dédié n’est prévu sur place." as Text,
 };
 
 /* ── Section 04 — Le parcours ─────────────────────────────────── */
 export const parcours = {
-  ou: null as Text,
-  aspect: null as Text,
+  ou: "Départ et camp de base au Gymnase de Bussigny (Route de Sullens 65, 1030 Bussigny), autour du parcours Vita de Bussigny (Chemin de Rente, Chemin des Esserts, Chemin des Farraz, Chemin de Grandcévaz)." as Text,
+  aspect:
+    "Une boucle sécurisée au cœur de la nature autour du parcours Vita de Bussigny, alternant chemins forestiers et routes communales, avec retour au Gymnase entre chaque boucle pour l’accueil, le ravitaillement et les secours." as Text,
   caracteristiques: [
     { label: "Distance par boucle", value: infos.distance },
-    { label: "Dénivelé", value: null as Text },
-    { label: "Terrain", value: null as Text },
-    { label: "Course de nuit", value: null as Text },
+    { label: "Dénivelé", value: "108 m D+" as Text },
+    {
+      label: "Terrain",
+      value: "Chemins forestiers (parcours Vita) et routes communales sécurisées" as Text,
+    },
+    { label: "Course de nuit", value: "Non — épreuve de jour (8 h à 20 h)" as Text },
   ],
   carte: null as Image,
 };
 
 /* ── Section 05 — Animations et village ───────────────────────── */
 export const village = {
-  presentation: null as Text,
+  presentation:
+    "Installé au Gymnase de Bussigny autour du thème « Santé et Endurance », le village de départ est ouvert gratuitement au public, aux familles et aux accompagnateurs : ateliers et stands de santé publique, concours ludiques d’endurance (tractions, pompes, rameur), jeu de piste pédestre à travers Bussigny, buvette, foodtrucks locaux et scène musicale (DJ et concerts)." as Text,
   /** Programme : ajoutez des lignes { heure: "14 h", titre: "…", detail: "…" } */
   programme: [] as { heure: string; titre: string; detail?: string }[],
   image: null as Image,
@@ -87,19 +96,20 @@ export const partenaires = {
 
 /* ── Section 07 — Équipe et contacts ──────────────────────────── */
 export const equipe = {
-  presentation: null as Text,
+  presentation:
+    "L’Association Backyard Express, association à but non lucratif basée à Lausanne, réunit 20 étudiant·e·s de l’EPFL dans le cadre du cours SHS « Gestion des organisations », organisé·e·s en 5 pôles : Event & Organisation, Sponsoring, Communication, Animation et Site web." as Text,
   responsables: [
-    { nom: null as Text, role: null as Text, photo: null as Image },
-    { nom: null as Text, role: null as Text, photo: null as Image },
-    { nom: null as Text, role: null as Text, photo: null as Image },
+    { nom: "Mathilde Gallego" as Text, role: "Présidente" as Text, photo: null as Image },
+    { nom: "Fantin Melmoux" as Text, role: "Secrétaire" as Text, photo: null as Image },
+    { nom: "Mathieu Vanoirbeek" as Text, role: "Trésorier" as Text, photo: null as Image },
   ],
 };
 
 export const contact = {
-  email: null as Text, // ex. "contact@backyard-ultra.fr"
+  email: "contact.backyardexpress2027@gmail.com" as Text,
   emailPartenaires: null as Text, // affiché sur la page Partenaires ; vide = même adresse que `email`
   telephone: null as Text,
-  adresse: null as Text,
+  adresse: "Association Backyard Express, EPFL, 1015 Lausanne, Suisse" as Text,
 };
 
 export const reseaux: { nom: string; url: Text }[] = [
