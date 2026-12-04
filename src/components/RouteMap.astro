@@ -1,0 +1,602 @@
+---
+/**
+ * The loop on a map of its surroundings, drawn at build time as inline SVG:
+ * GPX trace (src/data/parcours.gpx) + OpenStreetMap features (src/data/parcours-osm.json).
+ * No tiles, nothing external: the CSP stays strict. To change the route, replace the GPX
+ * and run `node scripts/fetch-osm.mjs`.
+ */
+import { pts, total, mx, my, features, frame, distToLoop } from "../lib/route";
+
+interface Props {
+  /** Show the elevation profile under the map. */
+  profile?: boolean;
+  /** 16:10 frame (cards). Otherwise the map takes the loop's own shape. */
+  framed?: boolean;
+  class?: string;
+}
+const { profile = false, framed = false, class: cls } = Astro.props;
+
+/* ── Map window ─────────────────────────────────────────────── */
+const W = 2000; // viewBox width (user units)
+const fr = frame(framed ? 16 / 10 : undefined);
+const s = W / (fr.x1 - fr.x0); // units per metre
+const H = Math.round((fr.y1 - fr.y0) * s);
+const X = (lon: number) => (mx(lon) - fr.x0) * s;
+const Y = (lat: number) => (my(lat) - fr.y0) * s;
+const f1 = (n: number) => n.toFixed(1);
+
+/* ── Background layers: one <path> per kind ─────────────────── */
+const AREAS = new Set(["field", "residential", "forest", "water", "building", "gymnase"]);
+const M = 150; // keep features slightly outside the window
+const inView = (ring: number[][]) =>
+  ring.some(([la, lo]) => {
+    const x = X(lo), y = Y(la);
+    return x > -M && x < W + M && y > -M && y < H + M;
+  });
+const layers: Record<string, string> = {};
+for (const ft of features) {
+  const rings = ft.c.filter(inView);
+  if (!rings.length) continue;
+  let d = "";
+  for (const r of rings) {
+    let prev = "";
+    r.forEach(([la, lo], i) => {
+      const seg = `${Math.round(X(lo))} ${Math.round(Y(la))}`;
+      if (seg === prev) return;
+      d += (i ? "L" : "M") + seg;
+      prev = seg;
+    });
+    if (AREAS.has(ft.k)) d += "Z";
+  }
+  layers[ft.k] = (layers[ft.k] ?? "") + d;
+}
+
+/* ── The loop ───────────────────────────────────────────────── */
+const route = pts.map((p, i) => `${i ? "L" : "M"}${f1(X(p.lon))} ${f1(Y(p.lat))}`).join("");
+const start = { x: X(pts[0].lon), y: Y(pts[0].lat) };
+
+const kms: { n: number; x: number; y: number }[] = [];
+for (let k = 1000; k < total - 150; k += 1000) {
+  const i = pts.findIndex((p) => p.d >= k);
+  const t = (k - pts[i - 1].d) / (pts[i].d - pts[i - 1].d);
+  kms.push({
+    n: k / 1000,
+    x: X(pts[i - 1].lon) + (X(pts[i].lon) - X(pts[i - 1].lon)) * t,
+    y: Y(pts[i - 1].lat) + (Y(pts[i].lat) - Y(pts[i - 1].lat)) * t,
+  });
+}
+
+/* ── Street names along the loop ────────────────────────────── */
+// For each named street/path, the longest stretch that the loop follows (within 15 m).
+const runs = new Map<string, { len: number; xy: number[][] }>();
+for (const ft of features) {
+  if (!ft.n || !["major", "minor", "path"].includes(ft.k)) continue;
+  for (const ring of ft.c) {
+    let run: number[][] = [];
+    const flush = () => {
+      let len = 0;
+      for (let i = 1; i < run.length; i++) len += Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]);
+      if (len > (runs.get(ft.n!)?.len ?? 0)) runs.set(ft.n!, { len, xy: run });
+      run = [];
+    };
+    for (const [la, lo] of ring) {
+      const p = [mx(lo), my(la)];
+      if (distToLoop(p[0], p[1]) < 15) run.push(p);
+      else flush();
+    }
+    flush();
+  }
+}
+const streets = [...runs.entries()]
+  .filter(([, r]) => r.len > 140)
+  .map(([name, r]) => {
+    // midpoint of the stretch, and its direction
+    let half = r.len / 2, i = 1;
+    for (; i < r.xy.length; i++) {
+      const seg = Math.hypot(r.xy[i][0] - r.xy[i - 1][0], r.xy[i][1] - r.xy[i - 1][1]);
+      if (half <= seg) break;
+      half -= seg;
+    }
+    const [ax, ay] = r.xy[i - 1], [bx, by] = r.xy[i];
+    const len = Math.hypot(bx - ax, by - ay) || 1;
+    const t = half / len;
+    let a = (Math.atan2(by - ay, bx - ax) * 180) / Math.PI;
+    if (a > 90) a -= 180;
+    if (a < -90) a += 180;
+    // sit beside the line, on its upper side
+    let nx = -(by - ay) / len, ny = (bx - ax) / len;
+    if (ny > 0) { nx = -nx; ny = -ny; }
+    const off = 30;
+    let x = (ax + (bx - ax) * t - fr.x0) * s + nx * off;
+    let y = (ay + (by - ay) * t - fr.y0) * s + ny * off;
+    // slide along the street, away from any km marker it would sit on
+    const ux = (bx - ax) / len, uy = (by - ay) / len;
+    for (const k of kms) {
+      const dx = x - k.x, dy = y - k.y;
+      if (Math.hypot(dx, dy) < 120) {
+        const side = dx * ux + dy * uy >= 0 ? 1 : -1;
+        x += ux * side * 130;
+        y += uy * side * 130;
+      }
+    }
+    return { name: name.replace(/^Piste vita$/i, "Piste Vita"), x, y, a };
+  });
+
+/* ── Scale bar ──────────────────────────────────────────────── */
+const scaleM = 500;
+const scaleW = scaleM * s;
+
+const km = (m: number) => (m / 1000).toFixed(1).replace(".", ",");
+const label = `Carte du parcours : une boucle de ${km(total)} km au départ du Gymnase de Bussigny, ${
+  streets.length ? `par ${streets.map((x) => x.name).join(", ")}, ` : ""
+}avec un repère à chaque kilomètre.`;
+
+/* ── Elevation profile ──────────────────────────────────────── */
+const eles = pts.map((p) => p.ele);
+const eMin = Math.min(...eles), eMax = Math.max(...eles);
+const PW = 1000, PH = 226, L = 100, R = 992, T = 14, B = 178;
+const lo = Math.floor((eMin - 4) / 20) * 20, hi = Math.ceil((eMax + 4) / 20) * 20;
+const gx = (d: number) => L + (d / total) * (R - L);
+const gy = (e: number) => B - ((e - lo) / (hi - lo)) * (B - T);
+const pline = pts.map((p, i) => `${i ? "L" : "M"}${f1(gx(p.d))} ${f1(gy(p.ele))}`).join("");
+const parea = `${pline}L${R} ${B}L${L} ${B}Z`;
+const grid: number[] = [];
+for (let e = lo; e <= hi; e += 20) grid.push(e);
+// km ticks; no label on one that would touch the end label (e.g. 6 km next to 6,2 km)
+const ticks = kms.map((k) => ({ n: k.n, label: total - k.n * 1000 > 450 }));
+---
+
+<figure class:list={["route", { "route--framed": framed }, cls]}>
+  <div class="map">
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label={label}
+      preserveAspectRatio={framed ? "xMidYMid slice" : "xMidYMid meet"}>
+      <rect width={W} height={H} class="bg" />
+      <path d={layers.field} class="field" />
+      <path d={layers.residential} class="residential" />
+      <path d={layers.forest} class="forest" />
+      <path d={layers.water} class="water" />
+      <path d={layers.river} class="river" />
+      <path d={layers.building} class="building" />
+      <path d={layers.rail} class="rail" />
+      <path d={layers.rail} class="rail-ties" />
+      <path d={layers.motorway} class="motorway" />
+      <path d={layers.major} class="road-case major" />
+      <path d={layers.minor} class="road-case minor" />
+      <path d={layers.major} class="road major" />
+      <path d={layers.minor} class="road minor" />
+      <path d={layers.path} class="path" />
+      <path d={layers.gymnase} class="gymnase" />
+
+      <path d={route} class="trace-under" />
+      <path d={route} class="trace" />
+
+      <g class="streets" aria-hidden="true">
+        {
+          streets.map((st) => (
+            <text
+              x={f1(st.x)}
+              y={f1(st.y)}
+              transform={`rotate(${f1(st.a)} ${f1(st.x)} ${f1(st.y)})`}
+              text-anchor="middle"
+              dominant-baseline="central">
+              {st.name}
+            </text>
+          ))
+        }
+      </g>
+
+      {
+        kms.map((k) => (
+          <g class="km">
+            <circle cx={f1(k.x)} cy={f1(k.y)} r="21" />
+            <text x={f1(k.x)} y={f1(k.y)} text-anchor="middle" dominant-baseline="central">
+              {k.n}
+            </text>
+          </g>
+        ))
+      }
+
+      <g class="start">
+        <circle cx={f1(start.x)} cy={f1(start.y)} r="26" />
+        <text x={f1(start.x - 44)} y={f1(start.y - 12)} text-anchor="end" class="start-k">DÉPART · ARRIVÉE</text>
+        <text x={f1(start.x - 44)} y={f1(start.y + 22)} text-anchor="end" class="start-sub">Gymnase de Bussigny</text>
+      </g>
+
+      <g class="scale" aria-hidden="true">
+        <path d={`M40 ${H - 40}v-12M40 ${H - 46}h${f1(scaleW)}M${f1(40 + scaleW)} ${H - 40}v-12`} />
+        <text x={f1(40 + scaleW / 2)} y={H - 62} text-anchor="middle">{scaleM} m</text>
+      </g>
+    </svg>
+    <span class="north mono" aria-hidden="true">N ↑</span>
+    <figcaption class="credit">© contributeurs OpenStreetMap</figcaption>
+  </div>
+
+  {
+    !framed && (
+      <ul class="legend mono" role="list" aria-label="Légende">
+        <li><span class="sw sw-trace" />Boucle</li>
+        <li><span class="sw sw-km" />Repère kilométrique</li>
+        <li><span class="sw sw-start" />Départ · arrivée</li>
+        <li><span class="sw sw-path" />Chemins et sentiers</li>
+        <li><span class="sw sw-forest" />Forêt</li>
+        <li><span class="sw sw-gym" />Gymnase (camp de base)</li>
+      </ul>
+    )
+  }
+
+  {
+    profile && (
+      <div class="profile">
+        <div class="profile-head mono">
+          <span>Profil altimétrique</span>
+          <span>
+            Point bas {Math.round(eMin)} m · point haut {Math.round(eMax)} m
+          </span>
+        </div>
+        <svg
+          viewBox={`0 0 ${PW} ${PH}`}
+          role="img"
+          aria-label={`Profil altimétrique : départ à ${Math.round(pts[0].ele)} m, descente jusqu’à ${Math.round(eMin)} m dans la forêt, puis remontée jusqu’à l’arrivée.`}>
+          <g class="grid">
+            {grid.map((e) => (
+              <>
+                <line x1={L} x2={R} y1={f1(gy(e))} y2={f1(gy(e))} />
+                <text x={L - 10} y={f1(gy(e))} text-anchor="end" dominant-baseline="central">
+                  {e} m
+                </text>
+              </>
+            ))}
+          </g>
+          <path d={parea} class="area" />
+          <path d={pline} class="line" />
+          <line x1={L} x2={R} y1={B} y2={B} class="axis" />
+          <g class="ticks">
+            {ticks.map((t) => (
+              <>
+                <line x1={f1(gx(t.n * 1000))} x2={f1(gx(t.n * 1000))} y1={B} y2={B + 8} />
+                {t.label && (
+                  <text x={f1(gx(t.n * 1000))} y={B + 30} text-anchor="middle" class:list={{ odd: t.n % 2 === 1 }}>
+                    {t.n} km
+                  </text>
+                )}
+              </>
+            ))}
+            <text x={L} y={B + 30} text-anchor="start">
+              0
+            </text>
+            <text x={R} y={B + 30} text-anchor="end">
+              {km(total)} km
+            </text>
+          </g>
+        </svg>
+      </div>
+    )
+  }
+</figure>
+
+<style>
+  .route {
+    margin: 0;
+    display: grid;
+    gap: 16px;
+  }
+  .map {
+    position: relative;
+    overflow: hidden;
+    border: 1.5px solid var(--ink);
+    background: #e9e4d6;
+  }
+  .map svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .route--framed .map {
+    aspect-ratio: 16 / 10;
+  }
+  .route--framed .map svg {
+    height: 100%;
+  }
+
+  /* Background map — muted so the loop stays the hero */
+  .bg {
+    fill: #ebe6da;
+  }
+  .field {
+    fill: #e2e4cf;
+  }
+  .residential {
+    fill: #e6dfd2;
+  }
+  .forest {
+    fill: #bccfb6;
+  }
+  .water {
+    fill: var(--turquoise);
+  }
+  .river {
+    fill: none;
+    stroke: #7cc3af;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .building {
+    fill: #d3cab7;
+  }
+  .rail,
+  .rail-ties,
+  .motorway,
+  .road-case,
+  .road,
+  .path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .rail {
+    stroke: #8a8577;
+    stroke-width: 5;
+  }
+  .rail-ties {
+    stroke: #ebe6da;
+    stroke-width: 2.5;
+    stroke-dasharray: 14 14;
+    stroke-linecap: butt;
+  }
+  .motorway {
+    stroke: #c9bfa8;
+    stroke-width: 18;
+  }
+  .road-case.major {
+    stroke: #c6bca7;
+    stroke-width: 15;
+  }
+  .road.major {
+    stroke: #fffdf8;
+    stroke-width: 11;
+  }
+  .road-case.minor {
+    stroke: #d2c9b6;
+    stroke-width: 10;
+  }
+  .road.minor {
+    stroke: #fffdf8;
+    stroke-width: 7;
+  }
+  .path {
+    stroke: #847e6e;
+    stroke-width: 2.5;
+    stroke-dasharray: 9 7;
+  }
+  .gymnase {
+    fill: var(--turquoise);
+    stroke: var(--black);
+    stroke-width: 3;
+  }
+
+  /* The loop */
+  .trace-under {
+    fill: none;
+    stroke: var(--black);
+    stroke-width: 19;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .trace {
+    fill: none;
+    stroke: var(--fluo);
+    stroke-width: 11;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .km circle {
+    fill: var(--beige);
+    stroke: var(--black);
+    stroke-width: 4;
+  }
+  .km text {
+    fill: var(--black);
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 500;
+  }
+  .start circle {
+    fill: var(--turquoise);
+    stroke: var(--black);
+    stroke-width: 6;
+  }
+  .start text,
+  .streets text,
+  .scale text {
+    paint-order: stroke;
+    stroke: #ebe6da;
+    stroke-width: 7px;
+    stroke-linejoin: round;
+  }
+  .start-k {
+    fill: var(--black);
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+  .start-sub {
+    fill: var(--ink-soft);
+    font-family: var(--font-sans);
+    font-size: 22px;
+  }
+  .streets text {
+    fill: #4f5952;
+    font-family: var(--font-sans);
+    font-size: 21px;
+    font-style: italic;
+  }
+  .scale path {
+    fill: none;
+    stroke: var(--black);
+    stroke-width: 3;
+  }
+  .scale text {
+    fill: var(--black);
+    font-family: var(--font-mono);
+    font-size: 20px;
+  }
+
+  /* Labels are too small to read in a card or on phones: keep the shapes, drop the text */
+  .route--framed .streets,
+  .route--framed .start text,
+  .route--framed .km text,
+  .route--framed .scale {
+    display: none;
+  }
+  @media (max-width: 699.98px) {
+    .streets,
+    .start text,
+    .km text,
+    .scale {
+      display: none;
+    }
+  }
+  @media (min-width: 700px) and (max-width: 1099.98px) {
+    .streets text {
+      font-size: 28px;
+    }
+    .start-k,
+    .start-sub {
+      font-size: 30px;
+    }
+  }
+
+  .north {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    padding: 2px 6px;
+    background: rgba(235, 230, 218, 0.85);
+    color: var(--ink);
+  }
+  .credit {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    padding: 3px 8px;
+    background: rgba(235, 230, 218, 0.85);
+    color: var(--ink-soft);
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    margin: 0;
+    padding: 0;
+    color: var(--ink-soft);
+    font-size: 11.5px;
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sw {
+    flex: none;
+    display: inline-block;
+    width: 22px;
+    height: 12px;
+  }
+  .sw-trace {
+    height: 7px;
+    background: var(--fluo);
+    box-shadow: 0 0 0 2px var(--black);
+  }
+  .sw-km,
+  .sw-start {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--black);
+    background: var(--beige);
+  }
+  .sw-start {
+    background: var(--turquoise);
+  }
+  .sw-path {
+    height: 0;
+    border-top: 2px dashed #847e6e;
+  }
+  .sw-forest {
+    background: #bccfb6;
+  }
+  .sw-gym {
+    background: var(--turquoise);
+    border: 1.5px solid var(--black);
+  }
+
+  /* Profile */
+  .profile {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .profile-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    color: var(--ink-soft);
+  }
+  .profile svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .grid line {
+    stroke: var(--line-strong);
+    stroke-width: 1;
+    stroke-dasharray: 3 5;
+  }
+  .grid text,
+  .ticks text {
+    fill: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .area {
+    fill: var(--turquoise);
+    fill-opacity: 0.85;
+  }
+  .line {
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+  .axis,
+  .ticks line {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  @media (max-width: 699.98px) {
+    .grid text,
+    .ticks text {
+      font-size: 28px;
+    }
+    .ticks text.odd {
+      display: none;
+    }
+  }
+  @media (min-width: 700px) and (max-width: 1099.98px) {
+    .grid text,
+    .ticks text {
+      font-size: 17px;
+    }
+  }
+</style>

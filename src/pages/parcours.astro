@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
-import ImageSlot from "../components/ImageSlot.astro";
+import RouteMap from "../components/RouteMap.astro";
 import Tbd from "../components/Tbd.astro";
 import { parcours } from "../data/site";
 ---
@@ -19,7 +19,7 @@ import { parcours } from "../data/site";
 
   <section class="section section--tight">
     <div class="wrap">
-      <ImageSlot image={parcours.carte} label="Tracé de la boucle" kind="carte" ratio="21 / 9" class="map" />
+      <RouteMap profile />
     </div>
   </section>
 
@@ -61,15 +61,6 @@ import { parcours } from "../data/site";
 </Base>
 
 <style>
-  /* Wide on desktop, taller on phones (a min-height + wide ratio would overflow). */
-  :global(figure.slot.map) {
-    aspect-ratio: 4 / 3;
-  }
-  @media (min-width: 800px) {
-    :global(figure.slot.map) {
-      aspect-ratio: 21 / 9;
-    }
-  }
   .two {
     display: grid;
     gap: 48px;

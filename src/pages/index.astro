@@ -2,8 +2,9 @@
 import Base from "../layouts/Base.astro";
 import LoopClock from "../components/LoopClock.astro";
 import ImageSlot from "../components/ImageSlot.astro";
+import RouteMap from "../components/RouteMap.astro";
 import Tbd from "../components/Tbd.astro";
-import { site, infos, parcours, village, partenaires } from "../data/site";
+import { site, infos, village, partenaires, course } from "../data/site";
 import { href, external } from "../lib/url";
 
 const facts = [
@@ -13,21 +14,23 @@ const facts = [
   { label: "Horaires", value: infos.horaires },
 ];
 
+const paliers = course.paliers;
+const nLoops = paliers[paliers.length - 1].boucles[1];
 const principles = [
   {
     n: "01",
     title: "Une boucle identique.",
-    text: "Le même tracé, tour après tour. Rien ne change, sauf la fatigue, la nuit, et ce qui se passe dans la tête.",
+    text: `Le même tracé de ${infos.distance}, tour après tour. Rien ne change, sauf la fatigue et ce qui se passe dans la tête.`,
   },
   {
     n: "02",
-    title: "Un nouveau départ à intervalles réguliers.",
+    title: "Un départ groupé à chaque boucle.",
     text: "Au signal, tous les coureurs encore en lice repartent ensemble. Le temps gagné sur la boucle devient du temps de récupération.",
   },
   {
     n: "03",
-    title: "Jusqu’au dernier participant.",
-    text: "Ni ligne d’arrivée, ni distance fixée à l’avance. La course continue tant qu’il reste quelqu’un pour repartir.",
+    title: "Un temps qui se resserre.",
+    text: `${paliers[0].minutes} minutes par boucle au départ, ${paliers[paliers.length - 1].minutes} à la fin. ${nLoops} boucles de 8 h à 20 h : pas revenu à temps, la course s’arrête.`,
   },
 ];
 
@@ -51,7 +54,7 @@ const logoGroup = Array.from({ length: perGroup }).flatMap(() => logos);
       }
       <div class="hero-grid">
         <div class="hero-meta mono">
-          <span>Backyard Ultra</span>
+          <span>Backyard Express</span>
           <span class="hero-meta-sep" aria-hidden="true"></span>
           <span>Course d’endurance</span>
         </div>
@@ -185,7 +188,7 @@ const logoGroup = Array.from({ length: perGroup }).flatMap(() => logos);
       </div>
       <div class="duo">
         <a class="card card--wide" href={href("/parcours/")}>
-          <ImageSlot image={parcours.carte} label="Le parcours" kind="carte" ratio="16 / 10" />
+          <RouteMap framed class="slot" />
           <div class="card-body">
             <span class="mono card-k">03 · Parcours</span>
             <h3 class="display h3">La boucle</h3>

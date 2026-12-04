@@ -1,8 +1,14 @@
 ---
 /**
- * The hero dial: one revolution = one loop = one hour.
- * A runner travels the track; the counter ticks up each lap.
+ * The hero dial: one revolution = one loop.
+ * The counter goes 1 → 14 and shows each loop's time limit; laps speed up
+ * as the limit shrinks (12 s on screen for 60 min, i.e. 0.2 s per minute).
  */
+import { course } from "../data/site";
+
+const limits = course.paliers.flatMap((p) =>
+  Array.from({ length: p.boucles[1] - p.boucles[0] + 1 }, () => p.minutes),
+);
 const C = 200;
 const R = 150;
 const ticks = Array.from({ length: 60 }, (_, i) => {
@@ -18,17 +24,12 @@ const ticks = Array.from({ length: 60 }, (_, i) => {
     major,
   };
 });
-const labels = [15, 30, 45].map((m) => {
-  const a = (m / 60) * Math.PI * 2 - Math.PI / 2;
-  const r = R + 46;
-  return { x: C + r * Math.cos(a), y: C + r * Math.sin(a), t: `${m}′` };
-});
 const f = (n: number) => n.toFixed(1);
 ---
 
-<div class="clock" data-clock>
+<div class="clock" data-clock data-limits={limits.join(",")}>
   <svg viewBox="-20 -20 440 440" role="img" aria-labelledby="clock-title">
-    <title id="clock-title">Une boucle par heure : un coureur fait le tour du cadran, le compteur de boucles augmente à chaque tour.</title>
+    <title id="clock-title">{`${limits.length} boucles, un temps imparti qui passe de ${limits[0]} à ${limits[limits.length - 1]} minutes : un coureur fait le tour du cadran, de plus en plus vite.`}</title>
     <g class="ticks">
       {
         ticks.map((t) => (
@@ -42,13 +43,6 @@ const f = (n: number) => n.toFixed(1);
         ))
       }
     </g>
-    {
-      labels.map((l) => (
-        <text x={f(l.x)} y={f(l.y)} class="lbl" text-anchor="middle" dominant-baseline="central">
-          {l.t}
-        </text>
-      ))
-    }
     <text x={C} y={C - R - 50} class="lbl start" text-anchor="middle">DÉPART</text>
 
     <circle cx={C} cy={C} r={R} class="track"></circle>
@@ -69,20 +63,34 @@ const f = (n: number) => n.toFixed(1);
 
     <text x={C} y={C - 44} class="lbl center-k" text-anchor="middle">BOUCLE</text>
     <text x={C} y={C + 40} class="count" text-anchor="middle" data-count>01</text>
-    <text x={C} y={C + 76} class="lbl center-k" text-anchor="middle">= 1 HEURE</text>
+    <text x={C} y={C + 76} class="lbl center-k" text-anchor="middle" data-limit>{`${limits[0]} MIN`}</text>
   </svg>
 </div>
 
 <script>
   document.querySelectorAll<HTMLElement>("[data-clock]").forEach((clock) => {
-    const runner = clock.querySelector(".runner");
+    const runner = clock.querySelector<SVGElement>(".runner");
+    const arc = clock.querySelector<SVGElement>(".arc");
     const count = clock.querySelector("[data-count]");
-    if (!runner || !count) return;
-    let n = 1;
-    runner.addEventListener("animationiteration", () => {
-      n = n >= 99 ? 1 : n + 1;
-      count.textContent = String(n).padStart(2, "0");
-    });
+    const limit = clock.querySelector("[data-limit]");
+    const limits = (clock.dataset.limits || "").split(",").map(Number);
+    if (!runner || !arc || !count || !limit || !limits.length) return;
+    // One lap per run; on finish, set the next loop's duration and restart both
+    // together (none exist under prefers-reduced-motion, so the dial stays still).
+    const anims = [runner, arc].flatMap((el) => el.getAnimations());
+    if (!anims.length) return;
+    for (const a of anims) a.effect?.updateTiming({ iterations: 1 });
+    let n = 0;
+    anims[0].onfinish = () => {
+      n = (n + 1) % limits.length;
+      count.textContent = String(n + 1).padStart(2, "0");
+      limit.textContent = `${limits[n]} MIN`;
+      for (const a of anims) {
+        a.effect?.updateTiming({ duration: limits[n] * 200 });
+        a.currentTime = 0;
+        a.play();
+      }
+    };
   });
 </script>
 

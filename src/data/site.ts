@@ -17,7 +17,7 @@ export type Image = { src: string; alt: string } | null;
 export const site = {
   name: "Backyard Express",
   hook: "Jusqu’où irez-vous ?",
-  tagline: "Une boucle. Une nouvelle heure. Et la force du collectif.",
+  tagline: "Une boucle. Un chrono qui se resserre. Et la force du collectif.",
   description:
     "Backyard Express 2027 : 14 boucles en 12 heures à Bussigny (VD), un défi d’endurance au chrono dégressif de 60 à 40 minutes organisé par des étudiant·e·s de l’EPFL.",
 
@@ -44,6 +44,30 @@ export const infos = {
     "Accès recommandé en transports en commun jusqu’au Gymnase de Bussigny (Route de Sullens 65, 1030 Bussigny). Aucun parking dédié n’est prévu sur place." as Text,
 };
 
+/* ── Section 02 — La course (format Express) ─────────────────── */
+export const course = {
+  /** Temps imparti par boucle : il se resserre par paliers. */
+  paliers: [
+    { boucles: [1, 3], minutes: 60 },
+    { boucles: [4, 6], minutes: 55 },
+    { boucles: [7, 9], minutes: 50 },
+    { boucles: [10, 12], minutes: 45 },
+    { boucles: [13, 14], minutes: 40 },
+  ] as { boucles: [number, number]; minutes: number }[],
+  formats: [
+    {
+      nom: "Défi d’endurance",
+      duree: "12 h",
+      texte: "Le format complet : jusqu’à 14 boucles de 8 h à 20 h, avec un temps imparti qui se resserre au fil de la journée.",
+    },
+    {
+      nom: "Format découverte",
+      duree: "4 h max",
+      texte: "L’après-midi, pour goûter au concept sur quelques boucles, sans viser la journée entière.",
+    },
+  ],
+};
+
 /* ── Section 04 — Le parcours ─────────────────────────────────── */
 export const parcours = {
   ou: "Départ et camp de base au Gymnase de Bussigny (Route de Sullens 65, 1030 Bussigny), autour du parcours Vita de Bussigny (Chemin de Rente, Chemin des Esserts, Chemin des Farraz, Chemin de Grandcévaz)." as Text,
@@ -58,7 +82,8 @@ export const parcours = {
     },
     { label: "Course de nuit", value: "Non — épreuve de jour (8 h à 20 h)" as Text },
   ],
-  carte: null as Image,
+  // La carte est dessinée à partir de src/data/parcours.gpx (export Strava) :
+  // pour changer le tracé, remplacez ce fichier.
 };
 
 /* ── Section 05 — Animations et village ───────────────────────── */

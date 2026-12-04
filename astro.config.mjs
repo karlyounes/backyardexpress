@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 
-// When the final domain is known, set `site` (e.g. "https://www.backyard-ultra.fr")
+// When the final domain is known, set `site` (e.g. "https://backyardexpress.ch")
 // so canonical URLs and social previews use absolute links.
 // If the site is served from a sub-folder (e.g. GitHub Pages project site),
 // also set `base` (e.g. "/backyard") — every internal link already respects it.
