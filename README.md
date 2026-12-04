@@ -69,17 +69,16 @@ Site statique (Astro) pour la **Backyard Express 2027** : 7 pages + page 404, au
   3. **Communication (3)** : Serena, Max, Ghada
   4. **Animation (4)** : Aristide, Eya, Selma, Giulia
   5. **Site web (2)** : Karl, Simon
-- **Email de contact** : `contact.backyardexpress2027@gmail.com`
+- **Email de contact** : `contact@backyardexpress.ch` (boîte kSuite Infomaniak)
+- **Site** : https://backyardexpress.ch (GitHub Pages, domaine chez Infomaniak)
 - **Adresse** : Association Backyard Express, EPFL, 1015 Lausanne, Suisse
 
 ### Éléments encore « À définir » sur le site
-- Visuels : image principale d’accueil (`heroImage`), carte du parcours (`parcours.carte`), photos du village et portraits du bureau
+- Visuels : image principale d’accueil (`heroImage`), photos du village et portraits du bureau
 - Liens externes : billetterie (`inscriptionUrl`), règlement PDF (`reglementUrl`), plaquette partenariat (`plaquetteUrl`)
 - Réseaux sociaux : URLs Instagram, Facebook, Strava
 - Programme horaire détaillé du village (artistes / ateliers)
 - Partenaires confirmés et leurs logos (remplacer les 6 logos fictifs du bandeau d’accueil)
-- Numéro de téléphone officiel (si souhaité)
-- Confirmation finale de la distance par boucle (`6,2 km` vs `6,7 km`)
 
 ---
 

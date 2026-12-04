@@ -131,7 +131,7 @@ export const equipe = {
 };
 
 export const contact = {
-  email: "contact.backyardexpress2027@gmail.com" as Text,
+  email: "contact@backyardexpress.ch" as Text,
   emailPartenaires: null as Text, // affiché sur la page Partenaires ; vide = même adresse que `email`
   adresse: "Association Backyard Express, EPFL, 1015 Lausanne, Suisse" as Text,
 };
