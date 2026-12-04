@@ -41,13 +41,6 @@ const year = new Date().getFullYear();
               )
             }
           </li>
-          {
-            contact.telephone && (
-              <li>
-                <a href={`tel:${contact.telephone.replace(/\s/g, "")}`}>{contact.telephone}</a>
-              </li>
-            )
-          }
           <li><a href={href("/partenaires/")}>Devenir partenaire</a></li>
         </ul>
       </div>

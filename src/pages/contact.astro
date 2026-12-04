@@ -40,18 +40,6 @@ const initials = (name: string | null) =>
             </dd>
           </div>
           <div class="row">
-            <dt>Téléphone</dt>
-            <dd>
-              {
-                contact.telephone ? (
-                  <a href={`tel:${contact.telephone.replace(/\s/g, "")}`}>{contact.telephone}</a>
-                ) : (
-                  <Tbd />
-                )
-              }
-            </dd>
-          </div>
-          <div class="row">
             <dt>Adresse</dt>
             <dd><Tbd value={contact.adresse} /></dd>
           </div>
