@@ -4,7 +4,7 @@ import LoopClock from "../components/LoopClock.astro";
 import ImageSlot from "../components/ImageSlot.astro";
 import RouteMap from "../components/RouteMap.astro";
 import Tbd from "../components/Tbd.astro";
-import { site, infos, village, partenaires, course } from "../data/site";
+import { site, infos, village, partenaires, course, contact } from "../data/site";
 import { href, external } from "../lib/url";
 
 const facts = [
@@ -34,6 +34,39 @@ const principles = [
   },
 ];
 
+// What search engines read about the event (date, place, organiser).
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "SportsEvent",
+  name: `${site.name} 2027`,
+  alternateName: [site.name, "Backyard Express Bussigny"],
+  description: site.description,
+  url: Astro.site?.href,
+  startDate: "2027-05-01T08:00:00+02:00",
+  endDate: "2027-05-01T20:00:00+02:00",
+  eventStatus: "https://schema.org/EventScheduled",
+  eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+  sport: "Course à pied",
+  location: {
+    "@type": "Place",
+    name: "Gymnase de Bussigny",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Route de Sullens 65",
+      postalCode: "1030",
+      addressLocality: "Bussigny",
+      addressRegion: "VD",
+      addressCountry: "CH",
+    },
+  },
+  organizer: {
+    "@type": "Organization",
+    name: "Association Backyard Express",
+    url: Astro.site?.href,
+    email: contact.email,
+  },
+};
+
 // Sponsor band: repeat the list so one copy is always wider than the screen,
 // then render that copy twice for a seamless loop.
 const logos = partenaires.bandeau;
@@ -41,7 +74,7 @@ const perGroup = logos.length ? Math.max(1, Math.ceil(12 / logos.length)) : 0;
 const logoGroup = Array.from({ length: perGroup }).flatMap(() => logos);
 ---
 
-<Base>
+<Base schema={schema}>
   <!-- ───────────── Hero ───────────── -->
   <section class="hero-shell">
     <div class="hero on-night">
