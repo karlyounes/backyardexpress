@@ -4,7 +4,7 @@ import LoopClock from "../components/LoopClock.astro";
 import ImageSlot from "../components/ImageSlot.astro";
 import Tbd from "../components/Tbd.astro";
 import { site, infos, parcours, village, partenaires } from "../data/site";
-import { href } from "../lib/url";
+import { href, external } from "../lib/url";
 
 const facts = [
   { label: "Date", value: infos.date },
@@ -99,8 +99,8 @@ const logoGroup = Array.from({ length: perGroup }).flatMap(() => logos);
                   const img = <img src={href(l.logo)} alt={hidden ? "" : l.nom} loading="lazy" decoding="async" />;
                   return (
                     <li aria-hidden={hidden && copy === 0 ? "true" : undefined}>
-                      {l.url ? (
-                        <a href={l.url} target="_blank" rel="noopener noreferrer" tabindex={hidden ? -1 : undefined}>
+                      {external(l.url) ? (
+                        <a href={external(l.url)} target="_blank" rel="noopener noreferrer" tabindex={hidden ? -1 : undefined}>
                           {img}
                         </a>
                       ) : (
@@ -149,7 +149,7 @@ const logoGroup = Array.from({ length: perGroup }).flatMap(() => logos);
       <div class="section-head section-head--split">
         <div>
           <span class="eyebrow">L’essentiel</span>
-          <h2 class="display h2" style="margin-top: 20px">À noter.</h2>
+          <h2 class="display h2 mt-20">À noter.</h2>
         </div>
         <p class="prose">
           Les informations de cette édition sont publiées au fur et à mesure. Lieu, date,
@@ -212,7 +212,7 @@ const logoGroup = Array.from({ length: perGroup }).flatMap(() => logos);
     <div class="wrap partner-inner">
       <div>
         <span class="eyebrow">Entreprises</span>
-        <h2 class="display h2" style="margin-top: 20px">Prenez le départ<br />avec nous.</h2>
+        <h2 class="display h2 mt-20">Prenez le départ<br />avec nous.</h2>
       </div>
       <div class="partner-side">
         <p class="lead">
@@ -244,7 +244,7 @@ const logoGroup = Array.from({ length: perGroup }).flatMap(() => logos);
     display: flex;
   }
   .hero-topo {
-    color: rgba(237, 232, 220, 0.09);
+    color: rgba(163, 222, 205, 0.14);
   }
   .hero-img {
     position: absolute;
@@ -359,8 +359,9 @@ const logoGroup = Array.from({ length: perGroup }).flatMap(() => logos);
     display: flex;
     align-items: stretch;
     margin: clamp(10px, 1.4vw, 18px) clamp(10px, 1.4vw, 18px) 0;
-    background: var(--ink);
-    color: var(--paper);
+    background: #fff;
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
     overflow: hidden;
   }
   .sponsors-k {
@@ -368,14 +369,15 @@ const logoGroup = Array.from({ length: perGroup }).flatMap(() => logos);
     display: flex;
     align-items: center;
     padding: 0 clamp(16px, 2vw, 28px);
-    background: var(--signal);
-    color: #fff;
+    background: var(--cta);
+    color: var(--on-cta);
+    border-right: 1.5px solid var(--ink);
     text-decoration: none;
     position: relative;
     z-index: 1;
   }
   .sponsors-k:hover {
-    background: var(--signal-ink);
+    background: var(--turquoise);
   }
   @media (max-width: 599.98px) {
     .sponsors-k {
@@ -549,7 +551,7 @@ const logoGroup = Array.from({ length: perGroup }).flatMap(() => logos);
     overflow: hidden;
   }
   .partner-topo {
-    color: rgba(237, 232, 220, 0.06);
+    color: rgba(163, 222, 205, 0.12);
   }
   .partner-inner {
     position: relative;

@@ -1,22 +1,35 @@
 /* ───────────────────────── Tokens ───────────────────────── */
 :root {
-  /* Dark theme: "paper" = page background, "ink" = text */
-  --paper: #0b0b0a;
-  --paper-deep: #151513;
-  --paper-edge: #2c2b26;
-  --ink: #ede8dc;
-  --ink-soft: #a6a194;
-  --line: rgba(237, 232, 220, 0.14);
-  --line-strong: rgba(237, 232, 220, 0.38);
-  --signal: #e5531f;
-  --signal-ink: #c4441a;
-  --success: #8fcaa4;
-  --texture: rgba(237, 232, 220, 0.07);
-  --night: #14231c;
-  --night-2: #1b2e25;
-  --on-night: #ede8dc;
-  --on-night-soft: rgba(237, 232, 220, 0.68);
-  --on-night-line: rgba(237, 232, 220, 0.18);
+  /* Brand palette */
+  --beige: #f1ede4;
+  --turquoise: #a3decd;
+  --fluo: #e2fb2d;
+  --green: #2c583d;
+  --green-deep: #1f402c;
+  --black: #111613;
+
+  /* Light theme: "paper" = page background, "ink" = text.
+     Fluo yellow and turquoise are too light to be text on beige:
+     use them only as fills (buttons, highlights) or on the dark green. */
+  --paper: var(--beige);
+  --paper-deep: #e6e0d2;
+  --paper-edge: #cfc6b2;
+  --ink: var(--black);
+  --ink-soft: #4f5952;
+  --line: rgba(17, 22, 19, 0.14);
+  --line-strong: rgba(17, 22, 19, 0.38);
+  /* Accent for text/lines; switches to fluo on dark green (see .on-night) */
+  --signal: var(--green);
+  --signal-ink: var(--green-deep);
+  /* Filled call-to-action (buttons, highlight chips) */
+  --cta: var(--fluo);
+  --on-cta: var(--black);
+  --texture: rgba(44, 88, 61, 0.09);
+  --topo-url: url("/topo.svg");
+  --night: var(--green);
+  --on-night: var(--beige);
+  --on-night-soft: rgba(241, 237, 228, 0.78);
+  --on-night-line: rgba(241, 237, 228, 0.22);
 
   --font-sans: "Archivo Variable", "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -26,7 +39,16 @@
   --section: clamp(72px, 10vw, 136px);
   --header-h: 68px;
 
-  color-scheme: dark;
+  color-scheme: light;
+}
+
+/* Dark green surfaces: accent becomes fluo yellow (7:1 on the green) */
+.on-night,
+.section--night,
+.site-footer {
+  --signal: var(--fluo);
+  --signal-ink: var(--turquoise);
+  --texture: rgba(241, 237, 228, 0.08);
 }
 
 /* ───────────────────────── Reset ───────────────────────── */
@@ -94,8 +116,8 @@ textarea {
   color: inherit;
 }
 ::selection {
-  background: var(--signal);
-  color: #fff;
+  background: var(--cta);
+  color: var(--on-cta);
 }
 :focus-visible {
   outline: 2px solid var(--signal);
@@ -132,16 +154,17 @@ textarea {
   padding-block: calc(var(--section) * 0.6);
 }
 .section--deep {
-  background: var(--paper-deep);
+  background: var(--turquoise);
+  /* Cards & placeholders inside sit on beige so they still stand out */
+  --paper-deep: var(--paper);
+  --line: rgba(17, 22, 19, 0.18);
 }
 .section--night {
   background: var(--night);
   color: var(--on-night);
 }
-.rule {
-  border: 0;
-  border-top: 1px solid var(--line);
-  margin: 0;
+.mt-20 {
+  margin-top: 20px;
 }
 
 /* ───────────────────────── Type ───────────────────────── */
@@ -249,14 +272,22 @@ textarea {
 .btn:hover .arrow {
   transform: translateX(4px);
 }
+/* Fluo button with a black outline, echoing the logo */
 .btn--signal {
-  --btn-bg: var(--signal);
-  --btn-fg: #fff;
-  --btn-bd: var(--signal);
+  --btn-bg: var(--cta);
+  --btn-fg: var(--on-cta);
+  --btn-bd: var(--ink);
 }
 .btn--signal:hover {
-  --btn-bg: var(--signal-ink);
-  --btn-bd: var(--signal-ink);
+  --btn-bg: var(--turquoise);
+}
+.section--night .btn--signal,
+.on-night .btn--signal {
+  --btn-bd: var(--cta);
+}
+.section--night .btn--signal:hover,
+.on-night .btn--signal:hover {
+  --btn-bd: var(--turquoise);
 }
 .btn--ink:hover {
   --btn-bg: transparent;
@@ -405,12 +436,6 @@ textarea {
 .row dd {
   font-size: 18px;
   line-height: 1.5;
-}
-.row dd .note {
-  display: block;
-  margin-top: 6px;
-  font-size: 15px;
-  color: var(--ink-soft);
 }
 
 /* Topographic texture, tinted by `color` */

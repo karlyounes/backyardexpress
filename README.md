@@ -113,6 +113,7 @@ npm install
 npm run dev       # http://localhost:4321
 npm run build     # génère le site dans dist/
 npm run preview   # sert dist/ en local
+npm run check     # vérifie le code (types, erreurs) sans construire le site
 ```
 
 ## Mise en ligne
@@ -124,3 +125,14 @@ Le dossier `dist/` est un site statique, déployable partout :
 - **GitHub Pages (sous-dossier)** : définir `base` dans `astro.config.mjs` (ex. `"/backyard"`).
 
 Une fois le domaine connu, renseigner `site` dans `astro.config.mjs` (URL canonique et aperçus de partage).
+
+## Sécurité
+
+- **Content-Security-Policy** : ajoutée automatiquement à chaque page (`security.csp` dans
+  `astro.config.mjs`). Seuls les fichiers du site peuvent être chargés ; aucun script ou
+  service externe. Pour intégrer plus tard un service tiers (carte, vidéo…), ajouter son
+  domaine dans la liste `directives`.
+- **En-têtes HTTP** : `public/_headers` est appliqué tel quel par Netlify et Cloudflare Pages
+  (protection contre l'affichage du site dans une iframe, etc.). Sur un autre hébergeur,
+  configurer les mêmes en-têtes dans son interface.
+- **Liens externes** : seules les adresses `https://` renseignées dans `site.ts` sont affichées.

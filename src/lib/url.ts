@@ -5,6 +5,14 @@ export function href(path: string): string {
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+/**
+ * External links coming from the content file: only http(s) addresses are kept,
+ * so a typo or a `javascript:` URL can never end up in the page.
+ */
+export function external(url: string | null | undefined): string | undefined {
+  return url && /^https?:\/\//i.test(url.trim()) ? url.trim() : undefined;
+}
+
 /** Normalised pathname without base or trailing slash, for active-link checks. */
 export function routeOf(pathname: string): string {
   const base = import.meta.env.BASE_URL.replace(/\/+$/, "");

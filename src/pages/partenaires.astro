@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
 import Tbd from "../components/Tbd.astro";
 import { partenaires, contact } from "../data/site";
-import { href } from "../lib/url";
+import { href, external } from "../lib/url";
 
 const valeurs = [
   { title: "Endurance", text: "Tenir dans la durée, boucle après boucle. Une image forte pour une entreprise qui s’inscrit dans le temps long." },
@@ -116,7 +116,7 @@ const partnerEmail = contact.emailPartenaires ?? contact.email;
       <div class="section-head section-head--split">
         <div>
           <span class="eyebrow">Possibilités de soutien</span>
-          <h2 class="display h2" style="margin-top: 20px">Plusieurs façons de s’engager.</h2>
+          <h2 class="display h2 mt-20">Plusieurs façons de s’engager.</h2>
         </div>
         <p class="prose">
           Chaque partenariat est construit sur mesure. Le détail des offres vous est présenté
@@ -145,7 +145,7 @@ const partnerEmail = contact.emailPartenaires ?? contact.email;
       <div class="section-head section-head--split">
         <div>
           <span class="eyebrow">Ils nous soutiennent</span>
-          <h2 class="display h2" style="margin-top: 20px">Nos partenaires</h2>
+          <h2 class="display h2 mt-20">Nos partenaires</h2>
         </div>
         {partenaires.existants.length === 0 && <div><Tbd label="Liste à confirmer" /></div>}
       </div>
@@ -153,8 +153,8 @@ const partnerEmail = contact.emailPartenaires ?? contact.email;
         {
           partenaires.existants.map((p) => (
             <li>
-              {p.url ? (
-                <a href={p.url} target="_blank" rel="noopener noreferrer" class="logo-cell">
+              {external(p.url) ? (
+                <a href={external(p.url)} target="_blank" rel="noopener noreferrer" class="logo-cell">
                   {p.logo ? <img src={href(p.logo)} alt={p.nom} loading="lazy" /> : <span class="title">{p.nom}</span>}
                 </a>
               ) : (
@@ -353,8 +353,8 @@ const partnerEmail = contact.emailPartenaires ?? contact.email;
     font-size: 28px;
   }
   .logo-cell--you:hover {
-    background: var(--signal);
-    color: #fff;
+    background: var(--cta);
+    color: var(--on-cta);
   }
 
   .cta-layout {

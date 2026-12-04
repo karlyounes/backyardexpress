@@ -10,4 +10,22 @@ export default defineConfig({
   base: "/",
   trailingSlash: "ignore",
   build: { format: "directory" },
+  // No Markdown code blocks on this site; Shiki's inline styles would clash with the CSP.
+  markdown: { syntaxHighlight: false },
+
+  // Content-Security-Policy added to every page: only this site's own files may load.
+  // Astro hashes each of its inline scripts/styles automatically.
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self'",
+        "font-src 'self'",
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'none'",
+      ],
+    },
+  },
 });

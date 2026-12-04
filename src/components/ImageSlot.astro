@@ -6,17 +6,21 @@
 import type { Image } from "../data/site";
 import { href } from "../lib/url";
 
+// Shapes are fixed CSS classes (no inline styles, keeps the Content-Security-Policy strict).
+type Ratio = "16 / 10" | "21 / 9" | "4 / 3" | "4 / 5" | "1 / 1";
+
 interface Props {
   image?: Image;
   label: string;
-  ratio?: string;
+  ratio?: Ratio;
   kind?: "photo" | "carte";
   class?: string;
 }
 const { image, label, ratio = "4 / 3", kind = "photo", class: cls } = Astro.props;
+const ratioClass = `r-${ratio.replace(" / ", "-")}`;
 ---
 
-<figure class:list={["slot", cls]} style={`--ratio: ${ratio}`}>
+<figure class:list={["slot", ratioClass, cls]}>
   {
     image ? (
       <img src={href(image.src)} alt={image.alt} loading="lazy" decoding="async" />
@@ -37,9 +41,23 @@ const { image, label, ratio = "4 / 3", kind = "photo", class: cls } = Astro.prop
 </figure>
 
 <style>
+  .r-16-10 {
+    aspect-ratio: 16 / 10;
+  }
+  .r-21-9 {
+    aspect-ratio: 21 / 9;
+  }
+  .r-4-3 {
+    aspect-ratio: 4 / 3;
+  }
+  .r-4-5 {
+    aspect-ratio: 4 / 5;
+  }
+  .r-1-1 {
+    aspect-ratio: 1 / 1;
+  }
   .slot {
     position: relative;
-    aspect-ratio: var(--ratio);
     overflow: hidden;
     background: var(--paper-deep);
     container-type: inline-size;
@@ -71,10 +89,10 @@ const { image, label, ratio = "4 / 3", kind = "photo", class: cls } = Astro.prop
     color: var(--texture);
   }
   .ph--carte {
-    background: #1a1a17;
+    background: var(--green);
   }
   .ph--carte .topo {
-    color: rgba(237, 232, 220, 0.14);
+    color: rgba(163, 222, 205, 0.22);
   }
   .crop {
     position: absolute;

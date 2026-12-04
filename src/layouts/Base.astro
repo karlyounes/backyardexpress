@@ -19,14 +19,15 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
 ---
 
 <!doctype html>
-<html lang="fr" style={`--topo-url: url("${href("/topo.svg")}")`}>
+<html lang="fr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0b0b0a" />
-    <link rel="icon" type="image/svg+xml" href={href("/favicon.svg")} />
+    <meta name="theme-color" content="#f1ede4" />
+    <link rel="icon" type="image/png" href={href("/images/favicon.png")} />
+    <link rel="apple-touch-icon" href={href("/images/apple-touch-icon.png")} />
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
